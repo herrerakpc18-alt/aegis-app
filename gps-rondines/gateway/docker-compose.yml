@@ -1,0 +1,19 @@
+# AEGIS GPS & Rondines · Gateway Traccar
+# Uso:  cp .env.ejemplo .env  (edítalo)  →  ./render-traccar-config.sh  →  docker compose up -d
+services:
+  traccar:
+    image: traccar/traccar:latest
+    container_name: aegis-traccar
+    restart: unless-stopped
+    ports:
+      - "8082:8082"        # Panel web de Traccar (protégelo con firewall / contraseña fuerte)
+      - "5001:5001/tcp"    # gps103 / Coban (TK303F)
+      - "5001:5001/udp"    # gps103 por UDP
+      - "5023:5023/tcp"    # GT06 / Concox
+      - "5027:5027/tcp"    # Teltonika
+    volumes:
+      - ./traccar.xml:/opt/traccar/conf/traccar.xml:ro
+      - ./data/logs:/opt/traccar/logs:rw
+      - ./data/db:/opt/traccar/data:rw
+    environment:
+      - TZ=${TZ:-America/Mexico_City}

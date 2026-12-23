@@ -1,0 +1,73 @@
+/* AEGIS PCG · Motor de presentaciones (16:9, escala automática) */
+html, body { height: 100%; overflow: hidden; background: #02050c; }
+#viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+#stage { width: 1280px; height: 720px; position: relative; transform-origin: center center; flex: none; }
+.slide {
+  position: absolute; inset: 0; padding: 64px 80px 70px; display: none; flex-direction: column; overflow: hidden;
+  background: radial-gradient(ellipse at 85% 0%, rgba(47,107,208,.28), transparent 55%), linear-gradient(180deg, #081024, #050a16);
+}
+.slide.on { display: flex; animation: sin .45s ease; }
+@keyframes sin { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+.slide::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px; mask-image: radial-gradient(ellipse at 90% 10%, #000, transparent 60%); }
+.slide > * { position: relative; }
+.slide .tag { font-size: 14px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--cyan-300); margin-bottom: 14px; }
+.slide h1 { font-size: 64px; } .slide h2 { font-size: 44px; margin-bottom: 10px; }
+.slide p { font-size: 20px; }
+.slide .sub { font-size: 22px; max-width: 760px; }
+.slide .body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.slide .row { display: grid; gap: 22px; }
+.slide .c2 { grid-template-columns: repeat(2, 1fr); } .slide .c3 { grid-template-columns: repeat(3, 1fr); }
+.slide .c4 { grid-template-columns: repeat(4, 1fr); } .slide .c5 { grid-template-columns: repeat(5, 1fr); }
+.slide .card { padding: 22px 24px; } .slide .card h3 { font-size: 21px; margin-bottom: 6px; } .slide .card p { font-size: 16px; line-height: 1.5; }
+.slide .card:hover { transform: none; }
+.slide .big { font-size: 46px; font-weight: 800; color: #fff; letter-spacing: -.03em; }
+.slide .checks li { font-size: 19px; }
+.slide .num { font-family: var(--mono); font-size: 40px; font-weight: 700; background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.slide.cover { justify-content: center; }
+.slide.cover .logo { height: 120px; width: auto; margin-bottom: 36px; align-self: flex-start; }
+.slide.cover .mascot { position: absolute; right: 50px; bottom: 20px; height: 470px; width: auto; filter: drop-shadow(0 24px 40px rgba(0,0,0,.6)); }
+.slide.cover h1 { max-width: 720px; }
+.slide.cover.vert { }
+.slide .split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; flex: 1; }
+.slide .phone { width: 250px; }
+.slide .shot { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
+.slide .callout { border-left: 4px solid var(--gold-500); background: rgba(201,162,74,.08); padding: 14px 20px; border-radius: 0 14px 14px 0; font-size: 18px; color: var(--steel-300); }
+.slide .callout b { color: var(--gold-300); }
+.slide .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; margin-top: 24px; }
+.slide .timeline::before { content: ""; position: absolute; top: 22px; left: 8%; right: 8%; height: 3px; background: linear-gradient(90deg, var(--blue-600), var(--cyan-400)); }
+.slide .tl { text-align: center; padding: 0 12px; position: relative; }
+.slide .tl i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 14px; background: #0b1530; border: 3px solid var(--cyan-400); font-style: normal; font-weight: 800; color: #fff; font-family: var(--mono); }
+.slide .tl h3 { font-size: 20px; } .slide .tl p { font-size: 15px; }
+.slide .dash { padding: 14px; } .slide .kpi b { font-size: 26px; }
+.slide .bar-row { font-size: 13px; }
+.slide .qa { display: grid; grid-template-columns: 90px 1fr; gap: 18px; align-items: start; padding: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 14px; }
+.slide .qa .e { font-size: 44px; line-height: 1; } .slide .qa h3 { font-size: 22px; margin-bottom: 4px; } .slide .qa p { font-size: 16px; margin: 0; }
+.slide .foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--steel-500); margin-top: 10px; }
+.slide .foot img { height: 26px; width: auto; opacity: .9; }
+
+/* Controles */
+#hud { position: fixed; bottom: 14px; left: 50%; translate: -50% 0; display: flex; gap: 8px; align-items: center; z-index: 20;
+  background: rgba(11,21,48,.9); border: 1px solid var(--line); border-radius: 99px; padding: 6px 10px; backdrop-filter: blur(8px); transition: opacity .3s; font-size: 13px; color: var(--steel-300); }
+#hud button, #hud a { background: transparent; color: #fff; border: 0; cursor: pointer; font: inherit; padding: 6px 12px; border-radius: 99px; text-decoration: none; }
+#hud button:hover, #hud a:hover { background: rgba(255,255,255,.1); }
+#progress { position: fixed; top: 0; left: 0; height: 4px; background: var(--brand-grad); z-index: 21; transition: width .3s; }
+body.idle #hud { opacity: 0; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: #050a16; }
+  #viewport { position: static; display: block; }
+  #stage { transform: none !important; width: 1280px; height: auto; }
+  .slide { display: flex !important; position: relative; width: 1280px; height: 720px; page-break-after: always; break-after: page; animation: none; }
+  #hud, #progress { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Ajustes */
+.slide .phone { width: 190px; margin-block: -8px; }
+.slide .split > div:last-child { display: grid; place-items: center; }
+.slide .big { font-size: 34px; white-space: nowrap; margin-top: 14px; }
+.slide .big small { display: block; font-size: 14px; font-weight: 500; color: var(--steel-500); white-space: normal; letter-spacing: 0; }
+.slide.cover h1 { font-size: 56px; }

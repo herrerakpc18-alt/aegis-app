@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AEGIS PCG · Acceso</title>
+<link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0a254d" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/aegis.css" />
+<link rel="stylesheet" href="css/suite.css" />
+<script>
+  /* Compatibilidad con el flujo anterior: en celular (o ?modo=movil) se abre directo el pase de lista.
+     Para entrar al portal desde un celular usa  index.html?portal=1 */
+  (function () {
+    try {
+      var p = new URLSearchParams(location.search);
+      var mobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || innerWidth <= 820;
+      if ((p.get('modo') === 'movil' || mobile) && !p.get('portal') && !localStorage.getItem('aegis_pcg_auth_session_v1')) location.replace('movil.html');
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body class="su">
+
+<!-- ===== LOGIN ===== -->
+<div id="login-screen" class="su-center">
+  <div class="su-login">
+    <div class="brand"><img src="../assets/img/logo-vertical.png" alt="AEGIS" /><small>Control Operativo PCG · Portal de gestión</small></div>
+    <div id="login-err" class="su-err hidden"></div>
+    <form id="login-form">
+      <label class="f">Usuario o No. de empleado<input id="login-user" required autocomplete="username" placeholder="Ej. admin o 11013190" /></label>
+      <label class="f">Contraseña<input id="login-pass" type="password" required autocomplete="current-password" placeholder="••••••••" /></label>
+      <button id="login-btn" class="btn btn-primary" style="width:100%" type="submit">Ingresar al sistema</button>
+    </form>
+    <div class="su-mobile-link" id="login-mobile"><span>Modo móvil</span><a href="movil.html">Abrir pase de lista →</a></div>
+  </div>
+</div>
+
+<!-- ===== APLICACIÓN ===== -->
+<div id="app-screen" class="hidden">
+  <div class="su-app">
+    <aside class="su-side" id="su-side">
+      <div class="logo"><img src="../assets/img/logo-horizontal.png" alt="AEGIS" /></div>
+      <nav id="su-nav"></nav>
+      <div class="su-user"><b id="su-uname">Usuario</b><span id="su-urole"></span>
+        <button class="btn btn-ghost" id="su-logout" style="width:100%;margin-top:.7rem;padding:.55em">Cerrar sesión</button></div>
+    </aside>
+    <div class="su-scrim" id="su-scrim"></div>
+    <div class="su-main">
+      <header class="su-top">
+        <button class="su-burger" id="su-burger" aria-label="Menú">☰</button>
+        <h1 id="su-title">Inicio</h1>
+        <span class="su-clock" id="su-clock">--:--:--</span>
+      </header>
+      <main class="su-view" id="su-view"></main>
+    </div>
+  </div>
+</div>
+
+<script src="config/env.js"></script>
+<script src="config/client.js"></script>
+<script src="config/manifest.js"></script>
+<script src="core/core.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  await Suite.loadLicense();
+  document.title = Suite.client.producto + ' · ' + Suite.client.nombre;
+
+  /* ----- Login ----- */
+  $('login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('login-err'), btn = $('login-btn'); err.classList.add('hidden');
+    btn.disabled = true; btn.textContent = 'Verificando credenciales...';
+    try {
+      const s = await Suite.login($('login-user').value, $('login-pass').value);
+      if (!s) { err.textContent = 'Usuario o contraseña incorrectos, o el acceso está deshabilitado.'; err.classList.remove('hidden'); return; }
+      enter(s);
+    } catch (ex) {
+      err.textContent = 'No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.'; err.classList.remove('hidden');
+    } finally { btn.disabled = false; btn.textContent = 'Ingresar al sistema'; }
+  });
+  if (!Suite.canUse('pase_lista', null)) $('login-mobile').classList.add('hidden');
+
+  /* ----- Shell ----- */
+  function buildNav(s) {
+    const groups = {};
+    Suite.manifest.filter(m => Suite.canUse(m.id, s)).sort((a, b) => a.order - b.order)
+      .forEach(m => (groups[m.group] ||= []).push(m));
+    let html = `<button class="su-link" data-id="home"><span class="ic">🏠</span>Inicio</button>`;
+    Object.entries(groups).forEach(([g, list]) => {
+      html += `<div class="su-grp">${Suite.esc(g)}</div>` + list.map(m =>
+        `<button class="su-link" data-id="${m.id}"><span class="ic">${m.icon}</span>${Suite.esc(m.name)}</button>`).join('');
+    });
+    $('su-nav').innerHTML = html;
+    $('su-nav').querySelectorAll('.su-link').forEach(b => b.addEventListener('click', () => { location.hash = '#/' + b.dataset.id; closeDrawer(); }));
+  }
+  function closeDrawer() { document.body.classList.remove('su-drawer'); }
+  $('su-burger').addEventListener('click', () => {
+    if (innerWidth <= 860) document.body.classList.toggle('su-drawer'); else document.body.classList.toggle('su-collapsed');
+  });
+  $('su-scrim').addEventListener('click', closeDrawer);
+  $('su-logout').addEventListener('click', async () => { await Suite.unmount(); Suite.logout(); location.hash = ''; location.reload(); });
+
+  function renderHome(s) {
+    const usable = Suite.manifest.filter(m => Suite.canUse(m.id, s)).sort((a, b) => a.order - b.order);
+    $('su-view').classList.remove('flush');
+    $('su-view').innerHTML = `
+      <div class="su-hello"><img src="../assets/img/mascota-aegis.png" alt="" />
+        <div><h2>Bienvenido${s.scopeType === 'GROUP' ? '' : ','} ${Suite.esc((s.displayName || '').replace(/^Grupo:\s*/i, '') || '')}</h2>
+        <p style="margin:0">${Suite.esc(Suite.client.nombre)} · ${Suite.esc(Suite.mxDateLong())}</p></div></div>
+      ${usable.length ? `<div class="grid g3">${usable.map(m => `
+        <a class="card su-tile" href="#/${m.id}"><div class="ic">${m.icon}</div><h3 style="margin:.6rem 0 .3rem">${Suite.esc(m.name)}</h3><p>${Suite.esc(m.description || '')}</p></a>`).join('')}</div>`
+      : `<div class="card"><h3>Sin módulos habilitados</h3><p>Tu usuario no tiene módulos activos. Solicita autorización al Administrador.</p></div>`}`;
+  }
+
+  async function route(s) {
+    const id = (location.hash.replace(/^#\/?/, '') || 'home');
+    $('su-nav').querySelectorAll('.su-link').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+    const view = $('su-view'); await Suite.unmount();
+    if (id === 'home' || !Suite.canUse(id, s)) { $('su-title').textContent = 'Inicio'; document.body.classList.remove('su-collapsed'); return renderHome(s); }
+    const m = Suite.meta(id);
+    $('su-title').textContent = m.name;
+    view.classList.toggle('flush', Boolean(m.immersive));
+    if (m.immersive && innerWidth > 860) document.body.classList.add('su-collapsed'); else document.body.classList.remove('su-collapsed');
+    view.innerHTML = '<div class="su-empty">Cargando…</div>';
+    try { await Suite.mount(id, view, { standalone: false }); }
+    catch (e) { console.error(e); view.innerHTML = '<div class="su-empty"><h3>No se pudo cargar el módulo</h3><p>' + Suite.esc(e.message) + '</p></div>'; }
+  }
+
+  function enter(s) {
+    $('login-screen').classList.add('hidden'); $('app-screen').classList.remove('hidden');
+    $('su-uname').textContent = s.displayName || s.username || 'Usuario';
+    $('su-urole').textContent = s.scopeType === 'AUTH' ? `${s.rol} · ${Suite.client.nombre}` : `${s.groupName || ''} · ${s.scopeType === 'EMPLOYEE' ? 'Acceso individual' : 'Acceso por grupo'}`;
+    buildNav(s);
+    Suite.startClock(() => { $('su-clock').textContent = Suite.mxTimeHMS(); });
+    addEventListener('hashchange', () => route(Suite.session() || s));
+    route(s);
+  }
+
+  setInterval(async () => { if (Suite.session() && !(await Suite.refreshAuth())) location.reload(); }, 60000);
+  const existing = await Suite.refreshAuth();
+  if (existing && existing.displayName) enter(existing);
+})();
+</script>
+</body>
+</html>

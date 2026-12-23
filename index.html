@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AEGIS PCG · Control de asistencia con reconocimiento facial y geocercas</title>
+<meta name="description" content="AEGIS PCG verifica quién está, dónde y cuándo: reconocimiento facial, prueba de vida, geocercas y tablero de cobertura en tiempo real para operaciones de seguridad." />
+<meta property="og:title" content="AEGIS PCG · Control Operativo de Asistencia" />
+<meta property="og:description" content="Sabe quién está, dónde y cuándo. Evidencia verificable en cada turno." />
+<meta property="og:image" content="assets/img/og-image.png" />
+<link rel="icon" type="image/png" href="assets/img/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/aegis.css" />
+<style>.mod{position:relative;cursor:pointer;display:block}.mod input{position:absolute;top:1.1rem;right:1.1rem;width:20px;height:20px;accent-color:var(--blue-500)}.mod:has(input:checked){border-color:var(--cyan-400);background:linear-gradient(180deg,#14275a,var(--surface))}.mod.soon .pill{margin-bottom:.6rem}</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#inicio"><img class="logo" src="assets/img/logo-horizontal.png" alt="AEGIS Consultoría y Seguridad" /></a>
+    <ul>
+      <li><a href="#problema">El problema</a></li>
+      <li><a href="#solucion">Solución</a></li>
+      <li><a href="#modulos">Módulos</a></li>
+      <li><a href="#tablero">Tablero</a></li>
+      <li><a href="#implementacion">Implementación</a></li>
+      <li><a href="#roi">Calculadora</a></li>
+      <li><a href="#planes">Planes</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <span style="display:flex;gap:.5rem"><a class="btn btn-ghost" href="app/index.html">Acceder</a><a class="btn btn-primary" href="#contacto">Solicitar demo</a></span>
+  </div>
+</header>
+
+<main id="inicio">
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Control Operativo PCG</span>
+      <h1>Sabe <span class="grad-text">quién está</span>, dónde está y a qué hora. Con evidencia.</h1>
+      <p class="lead">AEGIS PCG convierte el pase de lista en un registro verificable: reconocimiento facial, prueba de vida y geocerca en cada servicio, con un tablero que te muestra la cobertura en tiempo real.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#contacto">Agenda una demostración →</a>
+        <a class="btn btn-ghost" href="presentacion-ventas.html">Ver presentación</a>
+      </div>
+      <div class="trust"><span>Sin hardware especial: funciona en el celular</span><span>Sin papel ni capturas manuales</span><span>Exporta a Excel</span></div>
+    </div>
+    <div class="hero-visual">
+      <div class="phone float" aria-label="Vista de la app de pase de lista">
+        <div class="screen">
+          <div class="bar"><b>AEGIS PCG</b><span>23:07:38</span></div>
+          <div class="gps"><span>● Centra tu rostro en el óvalo</span><i>GPS ±7 m</i></div>
+          <div class="challenge"><small>PRUEBA DE VIDA ACTIVA</small><b>Inclina ligeramente la cabeza</b></div>
+          <div class="cam"><div class="oval"><span class="face">🙂</span></div><div class="shutter"></div></div>
+        </div>
+      </div>
+      <div class="chip c1">✅ Registrado<small>Entrada · Servicio Norte 04</small></div>
+      <div class="chip c2">📍 Dentro de geocerca<small>Distancia 18 m</small></div>
+      <img class="mascot" src="assets/img/mascota-aegis.png" alt="Mascota AEGIS, robot guardián con escudo" />
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section class="block alt" id="problema">
+  <div class="wrap">
+    <div class="section-head rv"><span class="eyebrow">El problema</span><h2>La lista de asistencia tradicional no te protege</h2><p>Cuando el registro depende de firmas, capturas o mensajes, la operación queda ciega y el cliente sin evidencia.</p></div>
+    <div class="grid g4">
+      <div class="card rv"><div class="ico">🧾</div><h3>Listas en papel o chat</h3><p>Se pierden, se alteran o llegan tarde. Nadie puede auditarlas.</p></div>
+      <div class="card rv"><div class="ico">🎭</div><h3>Suplantación</h3><p>Alguien pasa lista por otro. Sin biometría no hay forma de saberlo.</p></div>
+      <div class="card rv"><div class="ico">📡</div><h3>Cobertura ciega</h3><p>No sabes qué servicios están cubiertos hasta que alguien te llama.</p></div>
+      <div class="card rv"><div class="ico">⏱️</div><h3>Horas y fatiga sin control</h3><p>Turnos acumulados y tiempo extra que se detectan demasiado tarde.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUCION -->
+<section class="block" id="solucion">
+  <div class="wrap">
+    <div class="section-head rv"><span class="eyebrow">La solución</span><h2>Cuatro candados en un solo toque</h2><p>Cada pase de lista pasa por cuatro verificaciones antes de quedar registrado.</p></div>
+    <div class="grid g4">
+      <div class="card rv"><div class="ico">🧬</div><h3>Reconocimiento facial</h3><p>El rostro del elemento se compara contra su perfil. Solo se aceptan fotos en vivo.</p></div>
+      <div class="card rv"><div class="ico">👁️</div><h3>Prueba de vida activa</h3><p>La app pide un gesto aleatorio, como inclinar la cabeza, para evitar fotos de fotos.</p></div>
+      <div class="card rv"><div class="ico">📍</div><h3>Geocerca por servicio</h3><p>La ubicación se valida contra la geocerca del servicio, con alerta o bloqueo según tu política.</p></div>
+      <div class="card rv"><div class="ico">🕒</div><h3>Sello de tiempo</h3><p>Fecha y hora quedan registradas y vinculadas al turno y al servicio.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:1.25rem">
+      <div class="card rv"><h3>📱 App instalable (PWA)</h3><p>Se instala desde Chrome en el celular del servicio. Sin tiendas de apps, sin trámites.</p></div>
+      <div class="card rv"><h3>🗂️ Evidencia auditable</h3><p>Cada registro conserva foto, ubicación, distancia y hora para atender aclaraciones.</p></div>
+      <div class="card rv"><h3>🔐 Roles y permisos</h3><p>Cada grupo ve y hace solo lo que le corresponde: pase de lista, tablero o edición.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TABLERO -->
+<section class="block alt" id="tablero">
+  <div class="wrap">
+    <div class="section-head rv"><span class="eyebrow">Tablero de control</span><h2>Toda tu operación en una pantalla</h2><p>Cobertura contra plantilla autorizada, bitácora en vivo, fatiga operativa y geocercas, con exportación a Excel.</p></div>
+    <div class="dash rv">
+      <div class="dash-top"><i></i><i></i><i></i><span>aegis-pcg · tablero ejecutivo</span></div>
+      <div class="kpis">
+        <div class="kpi"><small>Plantilla activa</small><b>446</b><em>elementos en servicio</em></div>
+        <div class="kpi"><small>Con asistencia</small><b>381</b><em>▲ en vivo</em></div>
+        <div class="kpi"><small>Sin asistencia</small><b style="color:var(--warn)">65</b><em style="color:var(--warn)">requieren atención</em></div>
+        <div class="kpi"><small>Cumplimiento</small><b>85%</b><em>cobertura del día</em></div>
+      </div>
+      <div class="dash-grid">
+        <div class="panel"><h4>Cobertura por servicio (%) · datos de ejemplo</h4>
+          <div class="bars">
+            <div class="bar-row"><span>Servicio Norte</span><div class="track"><div class="fill" style="width:96%"></div></div><span>96%</span></div>
+            <div class="bar-row"><span>Planta Sur</span><div class="track"><div class="fill" style="width:88%"></div></div><span>88%</span></div>
+            <div class="bar-row"><span>Corporativo</span><div class="track"><div class="fill" style="width:81%"></div></div><span>81%</span></div>
+            <div class="bar-row"><span>Almacén 02</span><div class="track"><div class="fill" style="width:64%"></div></div><span>64%</span></div>
+            <div class="bar-row"><span>Acceso Poniente</span><div class="track"><div class="fill" style="width:42%;background:var(--warn)"></div></div><span>42%</span></div>
+          </div></div>
+        <div class="panel"><h4>Bitácora en tiempo real</h4>
+          <div class="log">
+            <div><b>Entrada · Servicio Norte</b><span>06:58</span></div>
+            <div><b>Entrada · Planta Sur</b><span>06:59</span></div>
+            <div><b>Permanencia · Corporativo</b><span>10:02</span></div>
+            <div><b>Salida · Almacén 02</b><span>19:04</span></div>
+          </div></div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:1.25rem">
+      <div class="card rv"><h3>Cobertura diaria</h3><p>Plantilla autorizada contra elementos que ya tomaron asistencia.</p></div>
+      <div class="card rv"><h3>Fatiga operativa</h3><p>Vista semanal L–D con horas estimadas y excedente por elemento.</p></div>
+      <div class="card rv"><h3>Catálogos</h3><p>Alta de servicios y personal, con geocercas y horarios por servicio.</p></div>
+      <div class="card rv"><h3>Exportación a Excel</h3><p>Reportes personalizables listos para compartir con tu cliente.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPLEMENTACION -->
+<section class="block" id="implementacion">
+  <div class="wrap">
+    <div class="section-head rv"><span class="eyebrow">Implementación</span><h2>En operación en tres acciones</h2><p>Sin obras, sin cableado y sin equipos especiales.</p></div>
+    <div class="steps">
+      <div class="step rv"><h3>Configura los servicios</h3><p>Da de alta cada servicio y aprueba su geocerca sobre el mapa.</p></div>
+      <div class="step rv"><h3>Instala la app</h3><p>Se instala como acceso directo en el celular del servicio desde Chrome.</p></div>
+      <div class="step rv"><h3>Pasa lista</h3><p>Cada elemento toma su foto dentro de su área y queda registrado.</p></div>
+      <div class="step rv"><h3>Supervisa</h3><p>El tablero muestra cobertura, bitácora y alertas en tiempo real.</p></div>
+    </div>
+    <p class="center rv" style="margin-top:1.6rem"><a class="btn btn-ghost" href="presentacion-uso.html">Ver guía de uso paso a paso →</a></p>
+  </div>
+</section>
+
+<!-- ROI -->
+<section class="block alt" id="roi">
+  <div class="wrap">
+    <div class="section-head rv"><span class="eyebrow">Calculadora</span><h2>Estima cuánto tiempo administrativo puedes recuperar</h2><p>Usa tus propios supuestos. Es una estimación, no una promesa de resultados.</p></div>
+    <div class="calc rv">
+      <div class="card">
+        <label class="f">Elementos que pasan lista<input id="c1" type="number" min="1" value="200" /></label>
+        <label class="f">Minutos al día por elemento en proceso manual (firma, captura, validación)<input id="c2" type="number" min="0" step="0.5" value="3" /></label>
+        <label class="f">Costo por hora administrativa (MXN)<input id="c3" type="number" min="0" value="150" /></label>
+        <label class="f">Reducción esperada del trabajo manual (%)<input id="c4" type="number" min="0" max="100" value="60" /></label>
+      </div>
+      <div class="result">
+        <small>Horas administrativas recuperables al mes</small><b id="rh">0</b>
+        <small>Valor estimado al mes</small><b id="rm" class="grad-text">$0</b>
+        <small>Cálculo: elementos × minutos × 30 días ÷ 60 × % de reducción.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- MODULOS -->
+<section class="block" id="modulos">
+  <div class="wrap">
+    <div class="section-head rv"><span class="eyebrow">Suite modular</span><h2>Arma tu suite: contrata solo lo que necesitas</h2><p>AEGIS PCG es una plataforma por módulos. Activamos o quitamos funciones según la operación de cada cliente, y la suite crece con nuevos módulos.</p></div>
+    <div class="grid g3" id="mods">
+      <label class="card rv mod"><input type="checkbox" value="Pase de Lista" checked /><div class="ico">📸</div><h3>Pase de Lista</h3><p>Reconocimiento facial, prueba de vida, GPS/geocerca y firma digital.</p></label>
+      <label class="card rv mod"><input type="checkbox" value="Bitácora en vivo" checked /><div class="ico">🧾</div><h3>Bitácora en vivo</h3><p>Pases del día con filtros y evidencia fotográfica.</p></label>
+      <label class="card rv mod"><input type="checkbox" value="Cobertura diaria" checked /><div class="ico">📊</div><h3>Cobertura diaria</h3><p>Plantilla contra asistencia por servicio.</p></label>
+      <label class="card rv mod"><input type="checkbox" value="Tablero completo" /><div class="ico">🖥️</div><h3>Tablero completo</h3><p>Fatiga operativa, geocercas, catálogos, roles y exportación a Excel.</p></label>
+      <label class="card rv mod"><input type="checkbox" value="GPS y Rastreo" /><div class="ico">🛰️</div><h3>GPS y Rastreo</h3><p>Mapa en vivo, histórico de recorridos y unidades con tracker físico o celular.</p></label>
+      <label class="card rv mod"><input type="checkbox" value="Rondines" /><div class="ico">🧭</div><h3>Rondines</h3><p>Puntos de control por QR con validación de ubicación GPS.</p></label>
+      <label class="card rv mod soon"><input type="checkbox" value="Incidencias y novedades" /><span class="pill warn">Próximamente</span><div class="ico">🚨</div><h3>Incidencias</h3><p>Reportes con foto, ubicación y seguimiento.</p></label>
+      <label class="card rv mod soon"><input type="checkbox" value="Control de visitantes" /><span class="pill warn">Próximamente</span><div class="ico">🪪</div><h3>Control de visitantes</h3><p>Entradas y salidas de visitas y proveedores.</p></label>
+      <label class="card rv mod soon"><input type="checkbox" value="Capacitación" /><span class="pill warn">Próximamente</span><div class="ico">🎓</div><h3>Capacitación</h3><p>Cursos, constancias y vigencias.</p></label>
+    </div>
+    <p class="center rv" style="margin-top:1.4rem"><a class="btn btn-primary" href="#contacto">Cotizar mi selección →</a></p>
+  </div>
+</section>
+
+<!-- PLANES -->
+<section class="block" id="planes">
+  <div class="wrap">
+    <div class="section-head rv"><span class="eyebrow">Planes</span><h2>Elige el alcance que necesita tu operación</h2><p>Cotizamos según número de elementos y servicios.</p></div>
+    <div class="grid g3">
+      <div class="card price rv"><h3>Esencial</h3><div class="amount" data-precio="esencial">Cotizar</div>
+        <ul class="checks"><li>App de pase de lista (PWA)</li><li>Reconocimiento facial y geocerca</li><li>Bitácora de pases</li><li>Exportación a Excel</li></ul>
+        <a class="btn btn-ghost" href="#contacto">Cotizar</a></div>
+      <div class="card price featured rv"><span class="pill warn badge-top">Más elegido</span><h3>Profesional</h3><div class="amount" data-precio="profesional">Cotizar</div>
+        <ul class="checks"><li>Todo lo de Esencial</li><li>Prueba de vida activa</li><li>Tablero de cobertura y fatiga</li><li>Roles y permisos por grupo</li><li>Capacitación inicial</li></ul>
+        <a class="btn btn-gold" href="#contacto">Cotizar</a></div>
+      <div class="card price rv"><h3>Corporativo</h3><div class="amount" data-precio="corporativo">Cotizar</div>
+        <ul class="checks"><li>Todo lo de Profesional</li><li>Marca y reportes a la medida</li><li>Acompañamiento de implementación</li><li>Soporte prioritario</li></ul>
+        <a class="btn btn-ghost" href="#contacto">Cotizar</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block alt" id="faq">
+  <div class="wrap" style="max-width:820px">
+    <div class="section-head rv"><span class="eyebrow">Preguntas frecuentes</span><h2>Lo que más nos preguntan</h2></div>
+    <details class="rv"><summary>¿Necesito comprar equipos especiales?</summary><p>No. La app se instala en un celular con Google Chrome, internet, cámara y ubicación.</p></details>
+    <details class="rv"><summary>¿Qué pasa si el elemento no es reconocido?</summary><p>La app muestra un aviso de rostro no reconocido y le indica contactar a su supervisor. No se permite captura manual; puede volver a tomar la foto de frente y con buena luz.</p></details>
+    <details class="rv"><summary>¿Qué pasa si no hay señal en el servicio?</summary><p>La app indica que la foto no se pudo enviar y sugiere moverse a un lugar abierto. Recomendamos reportar los servicios con mala señal para buscar solución.</p></details>
+    <details class="rv"><summary>¿Cómo se evita que alguien pase lista por otro?</summary><p>Con reconocimiento facial, prueba de vida activa y validación de geocerca en cada pase.</p></details>
+    <details class="rv"><summary>¿Quién puede ver el tablero?</summary><p>Solo los usuarios o grupos con permiso. Cada rol ve únicamente los módulos habilitados por el administrador.</p></details>
+    <details class="rv"><summary>¿Se puede personalizar con la marca de mi empresa?</summary><p>Sí, en el plan Corporativo adaptamos reportes y marca a tu operación.</p></details>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section class="block" id="contacto">
+  <div class="wrap">
+    <div class="cta-band rv">
+      <div>
+        <h2>Veamos AEGIS PCG en tu operación</h2>
+        <p>Cuéntanos cuántos elementos y servicios tienes y te preparamos una demostración y cotización.</p>
+        <form id="lead" style="margin-top:1.4rem;display:grid;gap:.2rem;max-width:480px">
+          <label class="f">Nombre<input id="l1" required /></label>
+          <label class="f">Empresa<input id="l2" /></label>
+          <label class="f">Correo o teléfono<input id="l3" required /></label>
+          <label class="f">Elementos / servicios aproximados<input id="l4" placeholder="Ej. 200 elementos, 12 servicios" /></label>
+          <button class="btn btn-gold" type="submit">Enviar solicitud</button>
+        </form>
+        <p style="margin-top:1rem;font-size:.85rem">O escríbenos directo: <a data-cfg-href="whatsapp" href="#">WhatsApp</a> · <a data-cfg-href="correo" href="#"><span data-cfg="correo">ventas@tudominio.com</span></a></p>
+      </div>
+      <img src="assets/img/mascota-aegis.png" alt="Mascota AEGIS saludando" />
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="assets/img/logo-horizontal.png" alt="AEGIS" /><p>Control operativo de asistencia con evidencia verificable.</p></div>
+      <div><h4>Explorar</h4><ul><li><a href="app/index.html">Acceso al sistema</a></li><li><a href="presentacion-ventas.html">Presentación de ventas</a></li><li><a href="presentacion-uso.html">Guía de uso</a></li><li><a href="branding.html">Manual de marca</a></li></ul></div>
+      <div><h4>Contacto</h4><ul><li data-cfg="correo">ventas@tudominio.com</li><li data-cfg="telefono">+52 00 0000 0000</li><li data-cfg="web">www.tudominio.com</li></ul></div>
+    </div>
+    <div class="legal">© 2026 <span data-cfg="empresa">AEGIS Consultoría y Seguridad</span>. Todos los derechos reservados. Datos del tablero mostrados como ejemplo ilustrativo.</div>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  function calc() {
+    const n = +$('c1').value || 0, m = +$('c2').value || 0, c = +$('c3').value || 0, r = (+$('c4').value || 0) / 100;
+    const h = n * m * 30 / 60 * r;
+    $('rh').textContent = h.toLocaleString('es-MX', { maximumFractionDigits: 0 });
+    $('rm').textContent = '$' + (h * c).toLocaleString('es-MX', { maximumFractionDigits: 0 });
+  }
+  ['c1', 'c2', 'c3', 'c4'].forEach(i => $(i).addEventListener('input', calc)); calc();
+  $('lead').addEventListener('submit', e => {
+    e.preventDefault();
+    const mods = [...document.querySelectorAll('#mods input:checked')].map(i => i.value).join(', ') || '(sin selección)';
+    const body = `Nombre: ${$('l1').value}\nEmpresa: ${$('l2').value}\nContacto: ${$('l3').value}\nAlcance: ${$('l4').value}\nMódulos de interés: ${mods}`;
+    location.href = 'mailto:' + window.AEGIS.correo + '?subject=' + encodeURIComponent('Solicitud de demo AEGIS PCG') + '&body=' + encodeURIComponent(body);
+  });
+</script>
+</body>
+</html>

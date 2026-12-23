@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AEGIS PCG · Manual de marca</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/aegis.css" />
+<style>
+  .sw { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); cursor: pointer; background: var(--surface); transition: transform .15s; }
+  .sw:hover { transform: translateY(-3px); }
+  .sw .c { height: 110px; } .sw div.t { padding: .8rem 1rem; font-size: .82rem; }
+  .sw b { display: block; color: #fff; } .sw code { font-family: var(--mono); color: var(--cyan-300); font-size: .78rem; }
+  .logo-box { border-radius: 22px; border: 1px solid var(--line); padding: 2.4rem; display: grid; place-items: center; min-height: 220px; }
+  .logo-box.dark { background: var(--navy-950); } .logo-box.navy { background: linear-gradient(135deg, var(--navy-800), var(--blue-600)); }
+  .logo-box.light { background: #fff; } .logo-box img { max-height: 150px; width: auto; }
+  .logo-box.light img { filter: brightness(.55) contrast(1.15); }
+  .cap { font-size: .82rem; color: var(--steel-500); margin-top: .6rem; }
+  .clear { position: relative; display: inline-block; padding: 38px; border: 2px dashed var(--cyan-400); border-radius: 12px; }
+  .clear::after { content: "x"; position: absolute; top: 8px; left: 12px; color: var(--cyan-300); font-family: var(--mono); font-weight: 700; }
+  .no { position: relative; } .no::after { content: "✕"; position: absolute; top: 10px; right: 14px; color: var(--bad); font-weight: 800; font-size: 1.4rem; }
+  .specimen { font-size: clamp(2.4rem, 6vw, 4.4rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .do li::before { content: "✓"; } .dont li::before { content: "✕"; color: var(--bad); }
+  .voice blockquote { margin: 0; padding: 1rem 1.3rem; border-left: 4px solid var(--blue-500); background: var(--surface); border-radius: 0 14px 14px 0; color: var(--steel-300); }
+  .social { aspect-ratio: 1; border-radius: 22px; padding: 2rem; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(circle at 80% 10%, rgba(56,189,248,.35), transparent 50%), linear-gradient(160deg, var(--navy-800), var(--navy-950)); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .social h3 { font-size: 1.7rem; max-width: 80%; } .social img.m { position: absolute; right: -6%; bottom: -4%; width: 48%; }
+  .social img.l { height: 34px; width: auto; }
+  .card-biz { aspect-ratio: 1.75; border-radius: 16px; padding: 1.4rem; background: linear-gradient(135deg, #0b1530, var(--navy-800)); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; font-size: .78rem; }
+  .card-biz img { height: 40px; width: auto; align-self: flex-start; }
+  a.dl { display: inline-block; margin-top: .6rem; font-size: .8rem; font-weight: 700; }
+  .toast { position: fixed; bottom: 24px; left: 50%; translate: -50% 20px; opacity: 0; background: var(--ok); color: #04210f; padding: .6rem 1.2rem; border-radius: 99px; font-weight: 700; transition: .25s; z-index: 99; }
+  .toast.on { opacity: 1; translate: -50% 0; }
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a href="index.html"><img class="logo" src="assets/img/logo-horizontal.png" alt="AEGIS" /></a>
+  <ul><li><a href="#logo">Logotipo</a></li><li><a href="#color">Color</a></li><li><a href="#tipo">Tipografía</a></li><li><a href="#mascota">Mascota</a></li><li><a href="#voz">Voz</a></li><li><a href="#ui">Interfaz</a></li><li><a href="#apps">Aplicaciones</a></li></ul>
+  <a class="btn btn-primary" href="index.html">← Sitio</a>
+</div></header>
+
+<section class="hero" style="padding-bottom:50px"><div class="wrap" style="grid-template-columns:1fr">
+  <div class="center" style="max-width:820px;margin:auto">
+    <span class="eyebrow">Manual de marca · v1.0</span>
+    <h1>Marca <span class="metal-text">AEGIS</span> PCG</h1>
+    <p class="lead" style="margin-inline:auto">Guía para usar el logotipo, el color, la tipografía, la mascota y el tono de voz de forma consistente en ventas, producto y comunicación.</p>
+  </div>
+</div></section>
+
+<main>
+<!-- ESENCIA -->
+<section class="block alt"><div class="wrap">
+  <div class="grid g3">
+    <div class="card rv"><span class="pill">Propósito</span><h3 style="margin-top:.8rem">Proteger con evidencia</h3><p>Dar a las empresas de seguridad certeza verificable de que sus servicios están cubiertos.</p></div>
+    <div class="card rv"><span class="pill">Promesa</span><h3 style="margin-top:.8rem">Sabe quién está, dónde y cuándo</h3><p>Cada pase de lista deja huella confiable: rostro, ubicación y hora.</p></div>
+    <div class="card rv"><span class="pill">Personalidad</span><h3 style="margin-top:.8rem">Firme, claro, cercano</h3><p>Seria donde importa la seguridad; amable donde importa la adopción por parte del personal.</p></div>
+  </div>
+</div></section>
+
+<!-- LOGO -->
+<section class="block" id="logo"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">01 · Logotipo</span><h2>El escudo en A</h2><p>El isotipo es una "A" metálica con un arco azul que sugiere un escudo en movimiento. Existe en versión horizontal y vertical.</p></div>
+  <div class="grid g2">
+    <div class="rv"><div class="logo-box dark"><img src="assets/img/logo-horizontal.png" alt="Horizontal" /></div><p class="cap">Horizontal · encabezados, barras de navegación, firmas de correo.</p><a class="dl" href="assets/img/logo-horizontal.png" download>⬇ logo-horizontal.png</a></div>
+    <div class="rv"><div class="logo-box dark"><img src="assets/img/logo-vertical.png" alt="Vertical" /></div><p class="cap">Vertical · portadas, avatares, pantallas de acceso, sellos.</p><a class="dl" href="assets/img/logo-vertical.png" download>⬇ logo-vertical.png</a></div>
+  </div>
+  <h3 style="margin:3rem 0 1rem">Fondos permitidos</h3>
+  <div class="grid g3">
+    <div class="rv"><div class="logo-box dark"><img src="assets/img/logo-horizontal.png" alt="" style="max-height:80px" /></div><p class="cap">✓ Azul marino casi negro (preferido)</p></div>
+    <div class="rv"><div class="logo-box navy"><img src="assets/img/logo-horizontal.png" alt="" style="max-height:80px" /></div><p class="cap">✓ Gradiente de marca</p></div>
+    <div class="rv"><div class="logo-box light"><img src="assets/img/logo-horizontal.png" alt="" style="max-height:80px" /></div><p class="cap">⚠ Fondo claro: solo con el logotipo oscurecido; si es posible, usa un panel marino detrás.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:3rem;align-items:start">
+    <div class="rv"><h3>Área de protección</h3><div class="logo-box dark" style="min-height:200px"><span class="clear"><img src="assets/img/logo-horizontal.png" alt="" style="max-height:70px" /></span></div><p class="cap">Deja alrededor del logotipo un margen mínimo igual a la altura de la letra «A» del isotipo (x). Tamaño mínimo: 120 px de ancho en pantalla, 30 mm en impresión.</p></div>
+    <div class="rv"><h3>Usos incorrectos</h3>
+      <div class="grid g3" style="gap:.8rem">
+        <div class="logo-box dark no" style="min-height:120px;padding:1rem"><img src="assets/img/logo-horizontal.png" alt="" style="max-height:44px;transform:scaleX(1.5)" /></div>
+        <div class="logo-box dark no" style="min-height:120px;padding:1rem"><img src="assets/img/logo-horizontal.png" alt="" style="max-height:44px;filter:hue-rotate(150deg) saturate(4)" /></div>
+        <div class="logo-box dark no" style="min-height:120px;padding:1rem"><img src="assets/img/logo-horizontal.png" alt="" style="max-height:44px;transform:rotate(-12deg)" /></div>
+      </div>
+      <ul class="checks dont" style="margin-top:1rem"><li>No estirar ni deformar.</li><li>No cambiar los colores del logotipo.</li><li>No rotar ni añadir sombras agresivas.</li><li>No colocarlo sobre fotos con mucho ruido.</li></ul></div>
+  </div>
+</div></section>
+
+<!-- COLOR -->
+<section class="block alt" id="color"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">02 · Color</span><h2>Azul profundo, acero y un destello cian</h2><p>Haz clic en un color para copiar su código.</p></div>
+  <h3>Colores de marca</h3>
+  <div class="grid g4" style="margin-bottom:2rem">
+    <div class="sw" data-c="#0A254D"><div class="c" style="background:#0a254d"></div><div class="t"><b>Azul profundo</b><code>#0A254D</code></div></div>
+    <div class="sw" data-c="#1E4B8F"><div class="c" style="background:#1e4b8f"></div><div class="t"><b>Azul AEGIS</b><code>#1E4B8F</code></div></div>
+    <div class="sw" data-c="#050A16"><div class="c" style="background:#050a16"></div><div class="t"><b>Marino noche</b><code>#050A16</code></div></div>
+    <div class="sw" data-c="#CBD5E1"><div class="c" style="background:var(--metal)"></div><div class="t"><b>Acero metálico</b><code>#CBD5E1 · degradado</code></div></div>
+  </div>
+  <h3>Acentos</h3>
+  <div class="grid g4" style="margin-bottom:2rem">
+    <div class="sw" data-c="#38BDF8"><div class="c" style="background:#38bdf8"></div><div class="t"><b>Cian pulso</b><code>#38BDF8</code> · acciones, foco</div></div>
+    <div class="sw" data-c="#C9A24A"><div class="c" style="background:#c9a24a"></div><div class="t"><b>Oro armadura</b><code>#C9A24A</code> · destacar, CTA premium</div></div>
+    <div class="sw" data-c="#2F6BD0"><div class="c" style="background:#2f6bd0"></div><div class="t"><b>Azul vivo</b><code>#2F6BD0</code> · botón primario</div></div>
+    <div class="sw" data-c="#9FB0CC"><div class="c" style="background:#9fb0cc"></div><div class="t"><b>Texto secundario</b><code>#9FB0CC</code></div></div>
+  </div>
+  <h3>Estados</h3>
+  <div class="grid g4">
+    <div class="sw" data-c="#34D399"><div class="c" style="background:#34d399"></div><div class="t"><b>Registrado / OK</b><code>#34D399</code></div></div>
+    <div class="sw" data-c="#FBBF24"><div class="c" style="background:#fbbf24"></div><div class="t"><b>Atención</b><code>#FBBF24</code></div></div>
+    <div class="sw" data-c="#FB7185"><div class="c" style="background:#fb7185"></div><div class="t"><b>Error / fuera de área</b><code>#FB7185</code></div></div>
+    <div class="sw" data-c="#7DD3FC"><div class="c" style="background:#7dd3fc"></div><div class="t"><b>Información</b><code>#7DD3FC</code></div></div>
+  </div>
+  <p class="cap" style="margin-top:1.4rem">Proporción sugerida: 70% marino, 15% azules, 10% acero y blanco, 5% acentos (cian/oro).</p>
+</div></section>
+
+<!-- TIPOGRAFIA -->
+<section class="block" id="tipo"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">03 · Tipografía</span><h2>Inter para comunicar, JetBrains Mono para dato</h2></div>
+  <div class="grid g2">
+    <div class="card rv"><span class="pill">Principal</span><div class="specimen metal-text" style="margin:1rem 0">Inter 800</div><p>Títulos en 800, subtítulos en 700, texto en 400–500. Interlineado 1.6 en texto y 1.1 en títulos. Tracking ligeramente cerrado (-0.02em) en títulos.</p><p style="color:var(--steel-300);font-size:1.4rem;font-weight:500">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ<br/>abcdefghijklmnñopqrstuvwxyz 0123456789</p></div>
+    <div class="card rv"><span class="pill">Datos y códigos</span><div class="specimen" style="margin:1rem 0;font-family:var(--mono);color:var(--cyan-300)">23:07:38</div><p>JetBrains Mono para horas, distancias de GPS, folios y cifras clave del tablero.</p><p style="font-family:var(--mono);color:var(--steel-300);font-size:1.1rem">GPS ±7 m · 85% · Folio 000124</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:1.25rem">
+    <div class="card rv"><h1 style="font-size:2.4rem">Título H1</h1><p class="cap">clamp(2.3rem, 5.4vw, 4rem) · 800</p></div>
+    <div class="card rv"><h2 style="font-size:1.8rem">Título H2</h2><p class="cap">clamp(1.8rem, 3.6vw, 2.7rem) · 800</p></div>
+    <div class="card rv"><p style="color:#fff">Texto de párrafo para lectura cómoda.</p><p class="cap">1rem · 400 · color #9FB0CC</p></div>
+  </div>
+</div></section>
+
+<!-- MASCOTA -->
+<section class="block alt" id="mascota"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">04 · Mascota</span><h2>El guardián amigable</h2><p>Un robot con escudo «A» y alas doradas. Humaniza la marca y baja la fricción en la capacitación del personal.</p></div>
+  <div class="grid g2" style="align-items:center">
+    <div class="rv" style="text-align:center"><img src="assets/img/mascota-aegis.png" alt="Mascota AEGIS" style="max-height:420px;margin:auto;filter:drop-shadow(0 20px 30px rgba(0,0,0,.6))" /><a class="dl" href="assets/img/mascota-aegis.png" download>⬇ mascota-aegis.png</a></div>
+    <div class="rv"><h3>Cuándo usarla</h3><ul class="checks do"><li>Guías de uso y capacitación.</li><li>Pantallas de bienvenida y estados vacíos.</li><li>Redes sociales y material comercial amable.</li><li>Cierres de presentación y llamadas a la acción.</li></ul>
+    <h3>Cuándo no</h3><ul class="checks dont"><li>Alertas críticas, errores graves o incidentes.</li><li>Documentos legales o contratos.</li><li>Sobre el logotipo o tapándolo.</li></ul></div>
+  </div>
+</div></section>
+
+<!-- VOZ -->
+<section class="block" id="voz"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">05 · Voz y mensajes</span><h2>Claro, directo, sin tecnicismos innecesarios</h2></div>
+  <div class="grid g3 voice">
+    <div class="rv"><h3>Principios</h3><ul class="checks do"><li>Habla de resultados: evidencia, cobertura, control.</li><li>Frases cortas, verbos de acción.</li><li>Tutea al elemento operativo; usa un tono profesional con directivos.</li><li>Nunca prometas cifras que no puedas respaldar.</li></ul></div>
+    <div class="rv"><h3>Lemas</h3><blockquote>«Sabe quién está, dónde y cuándo.»</blockquote><br/><blockquote>«Cada pase de lista, con evidencia.»</blockquote><br/><blockquote>«Cobertura bajo control.»</blockquote></div>
+    <div class="rv"><h3>Vocabulario</h3><p><span class="pill ok">Usa</span> pase de lista · cobertura · geocerca · evidencia · registrado · turno · servicio</p><p><span class="pill bad">Evita</span> «espiar», «vigilar al personal», «infalible», «100% garantizado»</p><p><span class="pill warn">Ojo</span> Con datos biométricos habla de «verificación de identidad» y respeta tu aviso de privacidad.</p></div>
+  </div>
+</div></section>
+
+<!-- UI -->
+<section class="block alt" id="ui"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">06 · Interfaz</span><h2>Componentes base</h2></div>
+  <div class="grid g2">
+    <div class="card rv"><h3>Botones</h3><div style="display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0"><a class="btn btn-primary" href="#ui">Primario</a><a class="btn btn-ghost" href="#ui">Secundario</a><a class="btn btn-gold" href="#ui">Destacado</a></div><p class="cap">Radio 14 px · peso 700 · un solo botón primario por vista.</p></div>
+    <div class="card rv"><h3>Etiquetas de estado</h3><div style="display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0"><span class="pill ok">Registrado</span><span class="pill warn">Por revisar</span><span class="pill bad">Fuera de área</span><span class="pill">PWA activa</span></div><p class="cap">Color + texto siempre juntos; nunca solo color.</p></div>
+    <div class="card rv"><h3>Tarjetas</h3><p>Fondo en degradado marino, borde 1 px translúcido, radio 24 px, sombra suave. Al pasar el cursor, borde cian.</p></div>
+    <div class="card rv"><h3>Formas y espacio</h3><p>Radios: 10 / 16 / 24 / 32 px. Escala de espacio base 4 px. Contenedor máximo 1160 px. Mínimo de contraste AA en texto.</p></div>
+  </div>
+</div></section>
+
+<!-- APLICACIONES -->
+<section class="block" id="apps"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">07 · Aplicaciones</span><h2>La marca en acción</h2></div>
+  <div class="grid g3">
+    <div class="social rv"><img class="l" src="assets/img/logo-horizontal.png" alt="" /><h3>Sabe quién está, dónde y cuándo.</h3><img class="m" src="assets/img/mascota-aegis.png" alt="" /><span class="pill" style="align-self:flex-start">Publicación 1:1</span></div>
+    <div class="social rv" style="background:radial-gradient(circle at 20% 90%,rgba(201,162,74,.3),transparent 50%),linear-gradient(160deg,#0b1530,var(--navy-950))"><img class="l" src="assets/img/logo-horizontal.png" alt="" /><h3>Prueba de vida activa: adiós a la foto de la foto.</h3><span class="pill warn" style="align-self:flex-start">Publicación 1:1</span></div>
+    <div class="rv" style="display:grid;gap:1rem">
+      <div class="card-biz"><img src="assets/img/logo-horizontal.png" alt="" /><div><b style="color:#fff;font-size:1rem">Nombre Apellido</b><br/>Ejecutivo comercial · AEGIS PCG<br/><span style="color:var(--cyan-300)" data-cfg="correo">ventas@tudominio.com</span> · <span data-cfg="telefono">+52 00 0000 0000</span></div></div>
+      <div class="card" style="padding:1.2rem"><small style="color:var(--steel-500)">FIRMA DE CORREO</small><p style="color:#fff;margin:.4rem 0 0"><b>Nombre Apellido</b><br/><span style="font-size:.85rem">Ejecutivo comercial · AEGIS Consultoría y Seguridad</span></p></div>
+    </div>
+  </div>
+  <div class="center" style="margin-top:3rem"><a class="btn btn-primary" href="presentacion-ventas.html">Presentación de ventas</a> <a class="btn btn-ghost" href="presentacion-uso.html">Guía de uso</a></div>
+</div></section>
+</main>
+
+<footer class="site"><div class="wrap"><div class="legal" style="border:0;margin:0;padding:0">© 2026 AEGIS Consultoría y Seguridad · Manual de marca v1.0 · Uso interno y para socios comerciales autorizados.</div></div></footer>
+<div class="toast" id="toast">Copiado</div>
+<script src="js/config.js"></script>
+<script>
+  document.querySelectorAll('.sw').forEach(s => s.addEventListener('click', () => {
+    navigator.clipboard && navigator.clipboard.writeText(s.dataset.c);
+    const t = document.getElementById('toast'); t.textContent = 'Copiado ' + s.dataset.c; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1400);
+  }));
+</script>
+</body>
+</html>

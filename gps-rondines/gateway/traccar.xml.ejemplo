@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE properties SYSTEM 'http://java.sun.com/dtd/properties.dtd'>
+<!--
+  Plantilla de configuración de Traccar para AEGIS.
+  Los marcadores de variable (signo de pesos y llaves) se reemplazan con ./render-traccar-config.sh usando tu archivo .env
+-->
+<properties>
+  <entry key='config.default'>./conf/default.xml</entry>
+
+  <!-- Base de datos embebida (H2). Para muchas unidades considera PostgreSQL/MySQL. -->
+  <entry key='database.driver'>org.h2.Driver</entry>
+  <entry key='database.url'>jdbc:h2:./data/database</entry>
+  <entry key='database.user'>sa</entry>
+  <entry key='database.password'></entry>
+
+  <!-- Aceptar equipos aún no dados de alta en Traccar (se crean al conectarse). Pon false para mayor control. -->
+  <entry key='database.registerUnknown'>${TRACCAR_REGISTER_UNKNOWN}</entry>
+
+  <!-- Reenvío JSON hacia la Edge Function de Supabase -->
+  <entry key='forward.enable'>true</entry>
+  <entry key='forward.json'>true</entry>
+  <entry key='forward.url'>https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/gps-webhook?token=${GPS_WEBHOOK_TOKEN}</entry>
+
+  <entry key='web.port'>8082</entry>
+</properties>
