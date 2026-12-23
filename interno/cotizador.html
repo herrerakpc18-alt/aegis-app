@@ -1,0 +1,2649 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta name="robots" content="noindex, nofollow" />
+
+  <title>AEGIS · Panel Privado de Precios y Cotizador B2B</title>
+
+  <link rel="icon" type="image/png" href="./logo_aegis_vertical.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+
+    body {
+
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+
+      background-color: #060d1b;
+
+      color: #f8fafc;
+
+    }
+
+    .glass-panel {
+
+      background: rgba(12, 20, 38, 0.88);
+
+      backdrop-filter: blur(14px);
+
+      border: 1px solid rgba(148, 163, 184, 0.16);
+
+    }
+
+    .input-aegis {
+
+      background: #060d1b;
+
+      border: 1px solid #334155;
+
+      color: #f8fafc;
+
+      border-radius: 0.75rem;
+
+      padding: 0.55rem 0.75rem;
+
+      font-size: 0.8125rem;
+
+      width: 100%;
+
+    }
+
+    .input-aegis:focus {
+
+      outline: none;
+
+      border-color: #38bdf8;
+
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+
+    }
+
+
+
+    @page {
+
+      size: letter portrait;
+
+      margin: 12mm;
+
+    }
+
+
+
+    @media print {
+
+      html, body {
+
+        background: #ffffff !important;
+
+        color: #0f172a !important;
+
+        margin: 0 !important;
+
+        padding: 0 !important;
+
+        height: auto !important;
+
+        min-height: 0 !important;
+
+        display: block !important;
+
+      }
+
+      .no-print,
+
+      #view-login,
+
+      #view-app,
+
+      #cat-modal,
+
+      #cot-detail-modal {
+
+        display: none !important;
+
+      }
+
+      #print-area {
+
+        display: block !important;
+
+        position: static !important;
+
+        width: 100% !important;
+
+        max-width: none !important;
+
+        margin: 0 !important;
+
+        padding: 0 !important;
+
+        background: #ffffff !important;
+
+        color: #0f172a !important;
+
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+
+
+  <!-- PANTALLA DE LOGIN (Obligatoria antes de mostrar datos o formularios) -->
+
+  <div id="view-login" class="no-print min-h-screen flex items-center justify-center p-4">
+
+    <div class="glass-panel rounded-3xl max-w-md w-full p-7 space-y-5 shadow-2xl">
+
+      <div class="space-y-2 text-center">
+
+        <img src="./logo_aegis_vertical.png" alt="AEGIS" class="h-14 w-auto mx-auto object-contain" />
+
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-sky-500/15 text-sky-400 border border-sky-500/30">
+
+          Acceso Restringido · Interno
+
+        </span>
+
+        <h1 class="text-2xl font-black text-white">AEGIS Cotizador B2B</h1>
+
+        <p class="text-xs text-slate-400">Inicia sesión con tu cuenta autorizada (<span class="text-slate-200 font-semibold">admin</span> o <span class="text-slate-200 font-semibold">ventas</span>).</p>
+
+      </div>
+
+
+
+      <form id="login-form" class="space-y-3.5 text-xs">
+
+        <div>
+
+          <label class="block font-bold text-slate-300 mb-1">Correo electrónico</label>
+
+          <input type="email" id="login-email" required autocomplete="email" placeholder="nombre@aegis-consultoria.com" class="input-aegis" />
+
+        </div>
+
+        <div>
+
+          <label class="block font-bold text-slate-300 mb-1">Contraseña</label>
+
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••" class="input-aegis" />
+
+        </div>
+
+        <p id="login-error" class="hidden text-rose-400 font-bold text-center bg-rose-500/10 border border-rose-500/30 rounded-xl p-2"></p>
+
+        <button type="submit" id="btn-login" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition">
+
+          Ingresar al Panel
+
+        </button>
+
+      </form>
+
+      <p class="text-[11px] text-slate-500 text-center">aegis-consultoria.com · Protección Supabase Auth + RLS</p>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- APLICACIÓN PRIVADA (Oculta hasta validar sesión y rol) -->
+
+  <div id="view-app" class="hidden no-print flex-1 flex flex-col">
+
+    <header class="no-print sticky top-0 z-30 bg-[#060d1b]/95 backdrop-blur border-b border-slate-800/80">
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+
+        <div class="flex items-center gap-3">
+
+          <img src="./logo_aegis_vertical.png" alt="AEGIS" class="h-10 w-auto object-contain" />
+
+          <div>
+
+            <p class="text-sm font-black text-white leading-tight">Panel Privado · Precios y Cotizador B2B</p>
+
+            <p class="text-[11px] text-slate-400" id="header-user-info">Cargando sesión...</p>
+
+          </div>
+
+        </div>
+
+        <div class="flex items-center gap-2">
+
+          <button type="button" id="tab-btn-cotizador" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-slate-950 transition">
+
+            Generador de Cotizaciones
+
+          </button>
+
+          <button type="button" id="tab-btn-catalogo" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">
+
+            Administrador de Catálogo
+
+          </button>
+
+          <button type="button" id="btn-logout" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+
+            Salir
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </header>
+
+
+
+    <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <div id="global-toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-2xl"></div>
+
+
+
+      <!-- PESTAÑA 1: GENERADOR DE COTIZACIONES -->
+
+      <section id="tab-cotizador" class="space-y-6">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Formulario -->
+
+          <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-5">
+
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+
+              <div>
+
+                <h2 class="text-lg font-black text-white">Nueva Cotización B2B</h2>
+
+                <p class="text-xs text-slate-400">Cálculo automático en tiempo real desde Supabase.</p>
+
+              </div>
+
+              <span id="cot-folio-preview" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-sky-400 font-bold">FOLIO AUTO</span>
+
+            </div>
+
+
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+
+              <div>
+
+                <label class="block font-bold text-slate-300 mb-1">Proyecto / Plataforma</label>
+
+                <select id="cot-proyecto" class="input-aegis"></select>
+
+              </div>
+
+              <div>
+
+                <label class="block font-bold text-slate-300 mb-1">Modalidad de cobro</label>
+
+                <select id="cot-modalidad" class="input-aegis">
+
+                  <option value="mensual">Mensual</option>
+
+                  <option value="anual">Anual (aplica descuento anual)</option>
+
+                  <option value="piloto">Piloto (30 días)</option>
+
+                </select>
+
+              </div>
+
+              <div>
+
+                <label class="block font-bold text-slate-300 mb-1">Empresa / Cliente *</label>
+
+                <input type="text" id="cot-empresa" placeholder="Ej. Logística del Bajío S.A." class="input-aegis" />
+
+              </div>
+
+              <div>
+
+                <label class="block font-bold text-slate-300 mb-1">Contacto (Nombre / Tel / Correo)</label>
+
+                <input type="text" id="cot-contacto" placeholder="Ej. Ing. Carlos Ruiz · 462..." class="input-aegis" />
+
+              </div>
+
+              <div>
+
+                <label class="block font-bold text-slate-300 mb-1">Sector</label>
+
+                <select id="cot-sector" class="input-aegis">
+
+                  <option value="Seguridad Privada">Seguridad Privada</option>
+
+                  <option value="Logística y CEDIS">Logística y CEDIS</option>
+
+                  <option value="Manufactura Automotriz">Manufactura Automotriz</option>
+
+                  <option value="Retail y Cadenas">Retail y Cadenas</option>
+
+                  <option value="Salud y Hospitalidad">Salud y Hospitalidad</option>
+
+                  <option value="Ventas en Campo y Ruta">Ventas en Campo y Ruta</option>
+
+                  <option value="Industrial y Construcción">Industrial y Construcción</option>
+
+                  <option value="Otro">Otro</option>
+
+                </select>
+
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+
+                <div>
+
+                  <label class="block font-bold text-slate-300 mb-1">Colaboradores</label>
+
+                  <input type="number" id="cot-colabs" min="1" value="30" class="input-aegis" />
+
+                </div>
+
+                <div>
+
+                  <label class="block font-bold text-slate-300 mb-1">Sedes</label>
+
+                  <input type="number" id="cot-sedes" min="1" value="1" class="input-aegis" />
+
+                </div>
+
+              </div>
+
+            </div>
+
+
+
+            <div class="space-y-2.5">
+
+              <p class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Selecciona Plan</p>
+
+              <div id="cot-planes-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch"></div>
+
+            </div>
+
+
+
+            <div class="space-y-2.5">
+
+              <p class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Módulos Adicionales Opcionales</p>
+
+              <div id="cot-modulos-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+            </div>
+
+
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
+
+              <div>
+
+                <label class="block font-bold text-slate-300 mb-1">IVA (%)</label>
+
+                <input type="number" id="cot-iva-pct" min="0" max="30" step="0.5" value="16" class="input-aegis" />
+
+              </div>
+
+              <div class="sm:col-span-2">
+
+                <label class="block font-bold text-slate-300 mb-1">Notas comerciales para la cotización</label>
+
+                <input type="text" id="cot-notas" placeholder="Ej. Vigencia 15 días. Incluye arranque remoto." class="input-aegis" />
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Resumen en tiempo real -->
+
+          <div class="lg:col-span-5 space-y-4">
+
+            <div class="glass-panel rounded-3xl p-6 space-y-4">
+
+              <h3 class="text-base font-black text-white border-b border-slate-800 pb-2.5">Resumen Financiero (MXN)</h3>
+
+              <div id="resumen-detalle" class="space-y-2 text-xs text-slate-300"></div>
+
+
+
+              <div class="border-t border-slate-800 pt-3 space-y-1.5 text-sm">
+
+                <div class="flex justify-between text-slate-300">
+
+                  <span>Subtotal</span>
+
+                  <span id="res-subtotal" class="font-mono font-bold">$0.00</span>
+
+                </div>
+
+                <div class="flex justify-between text-slate-300">
+
+                  <span>IVA (<span id="res-iva-label">16</span>%)</span>
+
+                  <span id="res-iva" class="font-mono font-bold">$0.00</span>
+
+                </div>
+
+                <div class="flex justify-between text-lg font-black text-sky-400 pt-1">
+
+                  <span>Total MXN</span>
+
+                  <span id="res-total" class="font-mono">$0.00</span>
+
+                </div>
+
+              </div>
+
+
+
+              <div class="grid grid-cols-1 gap-2 pt-2">
+
+                <button type="button" id="btn-guardar-cot" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition">
+
+                  Guardar Cotización en Supabase
+
+                </button>
+
+                <div class="grid grid-cols-2 gap-2">
+
+                  <button type="button" id="btn-copiar-wa" class="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-bold text-xs transition">
+
+                    Copiar para WhatsApp
+
+                  </button>
+
+                  <button type="button" id="btn-imprimir-pdf" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-bold text-xs transition">
+
+                    Imprimir / PDF
+
+                  </button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Historial de Cotizaciones -->
+
+        <div class="glass-panel rounded-3xl p-6 space-y-4">
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+
+            <div>
+
+              <h3 class="text-base font-black text-white">Historial de Cotizaciones</h3>
+
+              <p class="text-xs text-slate-400">Haz clic en cualquier folio o en "Ver / Imprimir" para consultar todo el detalle o volver a generar el PDF.</p>
+
+            </div>
+
+            <div class="flex items-center gap-2">
+
+              <button type="button" id="btn-export-excel" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-bold text-emerald-300 border border-emerald-500/30 transition">
+
+                Exportar a Excel
+
+              </button>
+
+              <button type="button" id="btn-refresh-cots" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+
+                Actualizar
+
+              </button>
+
+            </div>
+
+          </div>
+
+          <div class="overflow-x-auto">
+
+            <table class="w-full text-xs text-left">
+
+              <thead class="text-[11px] uppercase text-slate-400 border-b border-slate-800">
+
+                <tr>
+
+                  <th class="py-2.5 pr-3">Folio</th>
+
+                  <th class="py-2.5 pr-3">Cliente</th>
+
+                  <th class="py-2.5 pr-3">Plan / Mod.</th>
+
+                  <th class="py-2.5 pr-3">Colabs.</th>
+
+                  <th class="py-2.5 pr-3">Mensualidad</th>
+
+                  <th class="py-2.5 pr-3">Total MXN</th>
+
+                  <th class="py-2.5 pr-3">Estatus</th>
+
+                  <th class="py-2.5 pr-3">Fecha</th>
+
+                  <th class="py-2.5 text-right">Acciones</th>
+
+                </tr>
+
+              </thead>
+
+              <tbody id="cot-history-body" class="divide-y divide-slate-800/70"></tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+
+      <!-- PESTAÑA 2: ADMINISTRADOR DE CATÁLOGO (SOLO ADMIN) -->
+
+      <section id="tab-catalogo" class="hidden space-y-6">
+
+        <!-- Alta de Proyectos -->
+
+        <div class="glass-panel rounded-3xl p-6 space-y-4">
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+
+            <div>
+
+              <h2 class="text-lg font-black text-white">Proyectos de Venta</h2>
+
+              <p class="text-xs text-slate-400">Administra AEGIS o agrega nuevas plataformas/proyectos comerciales (centralizado en Supabase).</p>
+
+            </div>
+
+            <button type="button" id="btn-nuevo-proyecto" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+
+              + Nuevo Proyecto
+
+            </button>
+
+          </div>
+
+          <div id="admin-proyectos-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+        </div>
+
+
+
+        <!-- Planes -->
+
+        <div class="glass-panel rounded-3xl p-6 space-y-4">
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+
+            <div class="flex items-center gap-3">
+
+              <h2 class="text-lg font-black text-white">Planes</h2>
+
+              <select id="admin-proyecto-select" class="input-aegis !w-auto !py-1.5"></select>
+
+            </div>
+
+            <button type="button" id="btn-nuevo-plan" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+
+              + Nuevo Plan
+
+            </button>
+
+          </div>
+
+          <div id="admin-planes-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        </div>
+
+
+
+        <!-- Módulos adicionales -->
+
+        <div class="glass-panel rounded-3xl p-6 space-y-4">
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+
+            <h2 class="text-lg font-black text-white">Módulos Adicionales</h2>
+
+            <button type="button" id="btn-nuevo-modulo" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+
+              + Nuevo Módulo
+
+            </button>
+
+          </div>
+
+          <div id="admin-modulos-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        </div>
+
+
+
+        <!-- Notas comerciales predeterminadas -->
+
+        <div class="glass-panel rounded-3xl p-6 space-y-4">
+
+          <div class="border-b border-slate-800 pb-3">
+
+            <h2 class="text-lg font-black text-white">Notas Comerciales Predeterminadas</h2>
+
+            <p class="text-xs text-slate-400">Centralizadas en Supabase para todos los vendedores. Aparecerán al pie del PDF impreso (debajo de la línea divisoria), junto con cualquier nota específica escrita en la cotización.</p>
+
+          </div>
+
+          <textarea id="admin-notas-default" rows="4" class="input-aegis" placeholder="Escribe las condiciones y notas comerciales predeterminadas (una por línea si deseas viñetas)..."></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+
+            <span id="notas-sync-status" class="text-[11px] text-slate-400">Sincronizado con Supabase · Respaldo local activo.</span>
+
+            <button type="button" id="btn-guardar-notas-default" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+
+              Guardar Notas Predeterminadas
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+  <!-- VISTA IMPRIMIBLE / PDF LIMPIO -->
+
+  <div id="print-area" class="hidden text-slate-900 space-y-5 text-sm">
+
+    <div class="flex justify-between items-center border-b-2 border-slate-900 pb-3">
+
+      <div class="flex items-center gap-3">
+
+        <img src="./logo_aegis_vertical.png" alt="AEGIS" class="h-14 w-auto object-contain" />
+
+        <div>
+
+          <h1 class="text-xl font-black tracking-tight leading-tight">AEGIS</h1>
+
+          <p class="text-xs text-slate-600">Propuesta Comercial B2B · aegis-consultoria.com</p>
+
+        </div>
+
+      </div>
+
+      <div class="text-right text-xs">
+
+        <p class="font-bold font-mono text-sm" id="pr-folio">FOLIO</p>
+
+        <p class="text-slate-600" id="pr-fecha"></p>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-xs bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+
+      <div><strong>Cliente:</strong> <span id="pr-empresa"></span></div>
+
+      <div><strong>Contacto:</strong> <span id="pr-contacto"></span></div>
+
+      <div><strong>Sector:</strong> <span id="pr-sector"></span></div>
+
+      <div><strong>Alcance:</strong> <span id="pr-alcance"></span></div>
+
+    </div>
+
+
+
+    <div class="space-y-2">
+
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Qué incluye tu plan</h2>
+
+      <div id="pr-plan-features" class="border border-slate-300 rounded-lg p-3.5 text-xs"></div>
+
+    </div>
+
+
+
+    <div class="space-y-2">
+
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Resumen Financiero</h2>
+
+      <div id="pr-detalle" class="border border-slate-300 rounded-lg p-3.5 space-y-1.5 text-xs"></div>
+
+    </div>
+
+
+
+    <div class="text-right space-y-1 text-sm pt-1">
+
+      <p>Subtotal: <strong id="pr-subtotal"></strong></p>
+
+      <p>IVA: <strong id="pr-iva"></strong></p>
+
+      <p class="text-lg font-black">Total MXN: <span id="pr-total"></span></p>
+
+    </div>
+
+
+
+    <div class="border-t border-slate-300 pt-3 space-y-2 text-[11px] text-slate-600">
+
+      <div id="pr-notas-default-wrap" class="space-y-1">
+
+        <p class="font-bold uppercase tracking-wider text-slate-700 text-[10px]">Notas comerciales</p>
+
+        <ul id="pr-notas-default" class="list-disc pl-4 space-y-0.5"></ul>
+
+      </div>
+
+      <p id="pr-notas" class="italic text-slate-700"></p>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL DE DETALLE Y REIMPRESIÓN DE COTIZACIÓN GUARDADA -->
+
+  <div id="cot-detail-modal" class="hidden no-print fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+
+        <div>
+
+          <p class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Cotización Guardada</p>
+
+          <h3 id="det-modal-folio" class="text-lg font-black text-white font-mono">FOLIO</h3>
+
+        </div>
+
+        <button type="button" id="btn-close-det-modal" class="text-slate-400 hover:text-white font-bold text-lg px-2">✕</button>
+
+      </div>
+
+
+
+      <div id="det-modal-body" class="space-y-4 text-xs"></div>
+
+
+
+      <div class="flex flex-wrap justify-end gap-2 border-t border-slate-800 pt-4">
+
+        <button type="button" id="btn-det-copiar-wa" class="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-bold text-xs transition">
+
+          Copiar para WhatsApp
+
+        </button>
+
+        <button type="button" id="btn-det-imprimir" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition">
+
+          Imprimir / Guardar PDF
+
+        </button>
+
+        <button type="button" id="btn-det-cerrar-footer" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs transition">
+
+          Cerrar
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL GENÉRICO PARA ALTAS/EDICIONES DEL CATÁLOGO -->
+
+  <div id="cat-modal" class="hidden no-print fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+
+        <h3 id="cat-modal-title" class="text-base font-black text-white">Editar</h3>
+
+        <button type="button" id="btn-close-cat-modal" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+
+      </div>
+
+      <form id="cat-modal-form" class="space-y-3 text-xs"></form>
+
+    </div>
+
+  </div>
+
+
+
+  <script src="./config.js"></script>
+
+  <script>
+
+    (function () {
+
+      const cfg = window.AEGIS_CONFIG || {};
+
+      const sb = window.supabase.createClient(cfg.SUPABASE_URL || '', cfg.SUPABASE_ANON_KEY || '');
+
+
+
+      const DEFAULT_NOTES_KEY = 'notas_comerciales_default';
+
+      const DEFAULT_NOTES_STORAGE_KEY = 'aegis_default_commercial_notes';
+
+      const DEFAULT_COMMERCIAL_NOTES = [
+
+        'Precios expresados en Pesos Mexicanos (MXN), más IVA correspondiente.',
+
+        'Vigencia de la presente propuesta: 15 días naturales a partir de su emisión.',
+
+        'El proyecto arranca una vez acreditado el 100% del setup inicial; no se reservan fechas de implementación sin liquidación previa.',
+
+        'El tiempo estimado de configuración, parametrización y puesta a punto de la plataforma es de 15 días naturales a partir del inicio formal.',
+
+        'La primera mensualidad se factura y cubre al cumplirse los 15 días de implementación (al arranque operativo), y las posteriores en el mismo corte mensual.'
+
+      ].join('\n');
+
+
+
+      let currentUser = null;
+
+      let currentRole = null;
+
+      let proyectos = [];
+
+      let planes = [];
+
+      let modulos = [];
+
+      let cotizaciones = [];
+
+      let defaultNotesCache = DEFAULT_COMMERCIAL_NOTES;
+
+      let selectedPlanId = null;
+
+      let selectedModuloIds = new Set();
+
+      let activeDetailCot = null;
+
+
+
+      const fmt = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(n || 0));
+
+      const escapeHtml = (s) => String(s ?? '')
+
+        .replace(/&/g, '&amp;')
+
+        .replace(/</g, '&lt;')
+
+        .replace(/>/g, '&gt;')
+
+        .replace(/"/g, '&quot;');
+
+
+
+      const toast = (msg, isErr = false) => {
+
+        const el = document.getElementById('global-toast');
+
+        if (!el) return;
+
+        el.textContent = msg;
+
+        el.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl font-extrabold text-xs shadow-2xl ${isErr ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'}`;
+
+        el.classList.remove('hidden');
+
+        setTimeout(() => el.classList.add('hidden'), 3200);
+
+      };
+
+
+
+      const genFolio = () => {
+
+        const d = new Date();
+
+        const yy = String(d.getFullYear()).slice(-2);
+
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+
+        const rnd = Math.floor(1000 + Math.random() * 9000);
+
+        return `AEG-${yy}${mm}-${rnd}`;
+
+      };
+
+
+
+      const readLocalNotes = () => {
+
+        try {
+
+          const saved = localStorage.getItem(DEFAULT_NOTES_STORAGE_KEY);
+
+          return saved !== null ? saved : DEFAULT_COMMERCIAL_NOTES;
+
+        } catch {
+
+          return DEFAULT_COMMERCIAL_NOTES;
+
+        }
+
+      };
+
+
+
+      const writeLocalNotes = (text) => {
+
+        try {
+
+          localStorage.setItem(DEFAULT_NOTES_STORAGE_KEY, text);
+
+        } catch {
+
+          // Ignorar si localStorage no está disponible
+
+        }
+
+      };
+
+
+
+      const getDefaultNotes = () => defaultNotesCache;
+
+
+
+      // ================= EXPANSIÓN ACUMULATIVA DE PLANES =================
+
+      const getExpandedFeatures = (plan) => {
+
+        if (!plan) return [];
+
+        const sameProject = planes
+
+          .filter(p => p.proyecto_id === plan.proyecto_id)
+
+          .sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99));
+
+
+
+        const targetIdx = sameProject.findIndex(p => p.id === plan.id);
+
+        const seen = new Set();
+
+        const result = [];
+
+
+
+        const pushFeature = (feat) => {
+
+          const clean = String(feat || '').trim();
+
+          if (!clean) return;
+
+          if (/^todo lo de\s+/i.test(clean)) return;
+
+          const key = clean.toLowerCase();
+
+          if (!seen.has(key)) {
+
+            seen.add(key);
+
+            result.push(clean);
+
+          }
+
+        };
+
+
+
+        const listToExpand = targetIdx >= 0 ? sameProject.slice(0, targetIdx + 1) : [plan];
+
+        listToExpand.forEach(p => {
+
+          const feats = Array.isArray(p.caracteristicas) ? p.caracteristicas : [];
+
+          feats.forEach(pushFeature);
+
+        });
+
+
+
+        return result;
+
+      };
+
+
+
+      // ================= CÁLCULO DE MENSUALIDAD PARA HISTORIAL =================
+
+      const getCotMensualidadInfo = (cot) => {
+
+        if (cot.modalidad === 'anual') {
+
+          return { label: 'Anual', numeric: 0 };
+
+        }
+
+        const pl = planes.find(p => p.id === cot.plan_id);
+
+        if (!pl) return { label: '-', numeric: 0 };
+
+        const colabs = Math.max(1, Number(cot.colaboradores || 1));
+
+        const baseMensual = Math.max(Number(pl.minimo_mensual_mxn || 0), colabs * Number(pl.tarifa_mensual_colab_mxn || 0));
+
+        const mods = Array.isArray(cot.modulos_seleccionados) ? cot.modulos_seleccionados : [];
+
+        let modMensual = 0;
+
+        mods.forEach(m => {
+
+          if (!m || typeof m === 'string') return;
+
+          if (m.tipo_cobro === 'mensual_fijo') {
+
+            modMensual += Number(m.importe ?? m.precio_mxn ?? 0);
+
+          } else if (m.tipo_cobro === 'mensual_colab') {
+
+            modMensual += m.importe !== undefined ? Number(m.importe) : Number(m.precio_mxn || 0) * colabs;
+
+          }
+
+        });
+
+        const totalMensual = baseMensual + modMensual;
+
+        return { label: fmt(totalMensual), numeric: totalMensual };
+
+      };
+
+
+
+      // ================= AUTH =================
+
+      const showLogin = (msg = '') => {
+
+        document.getElementById('view-app').classList.add('hidden');
+
+        document.getElementById('view-login').classList.remove('hidden');
+
+        const err = document.getElementById('login-error');
+
+        if (msg) {
+
+          err.textContent = msg;
+
+          err.classList.remove('hidden');
+
+        } else {
+
+          err.classList.add('hidden');
+
+        }
+
+      };
+
+
+
+      const initSession = async () => {
+
+        const { data: { session } } = await sb.auth.getSession();
+
+        if (!session) return showLogin();
+
+
+
+        const { data: rolData, error } = await sb
+
+          .from('usuarios_roles')
+
+          .select('rol')
+
+          .eq('user_id', session.user.id)
+
+          .maybeSingle();
+
+
+
+        if (error || !rolData || !['admin', 'ventas'].includes(rolData.rol)) {
+
+          await sb.auth.signOut();
+
+          return showLogin('Tu usuario no tiene rol autorizado (admin o ventas) en usuarios_roles.');
+
+        }
+
+
+
+        currentUser = session.user;
+
+        currentRole = rolData.rol;
+
+        document.getElementById('view-login').classList.add('hidden');
+
+        document.getElementById('view-app').classList.remove('hidden');
+
+        document.getElementById('header-user-info').textContent = `${currentUser.email} · Rol: ${currentRole.toUpperCase()}`;
+
+
+
+        const btnCat = document.getElementById('tab-btn-catalogo');
+
+        if (currentRole === 'admin') btnCat.classList.remove('hidden');
+
+        else btnCat.classList.add('hidden');
+
+
+
+        await loadAllData();
+
+      };
+
+
+
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+
+        e.preventDefault();
+
+        const email = document.getElementById('login-email').value.trim();
+
+        const password = document.getElementById('login-password').value;
+
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+
+        if (error) return showLogin(error.message || 'Credenciales inválidas.');
+
+        await initSession();
+
+      });
+
+
+
+      document.getElementById('btn-logout').addEventListener('click', async () => {
+
+        await sb.auth.signOut();
+
+        showLogin();
+
+      });
+
+
+
+      // ================= TABS =================
+
+      const setTab = (tab) => {
+
+        const isCot = tab === 'cotizador';
+
+        document.getElementById('tab-cotizador').classList.toggle('hidden', !isCot);
+
+        document.getElementById('tab-catalogo').classList.toggle('hidden', isCot || currentRole !== 'admin');
+
+        document.getElementById('tab-btn-cotizador').className = isCot
+
+          ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-slate-950 transition'
+
+          : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition';
+
+        if (currentRole === 'admin') {
+
+          document.getElementById('tab-btn-catalogo').className = !isCot
+
+            ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-slate-950 transition'
+
+            : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition';
+
+        }
+
+      };
+
+      document.getElementById('tab-btn-cotizador').addEventListener('click', () => setTab('cotizador'));
+
+      document.getElementById('tab-btn-catalogo').addEventListener('click', () => setTab('catalogo'));
+
+
+
+      // ================= LOAD DATA =================
+
+      const loadAllData = async () => {
+
+        const [pRes, plRes, mRes, cRes, cfgRes] = await Promise.all([
+
+          sb.from('proyectos_venta').select('*').order('creado_en', { ascending: true }),
+
+          sb.from('planes').select('*').order('orden', { ascending: true }),
+
+          sb.from('modulos_adicionales').select('*').order('nombre', { ascending: true }),
+
+          sb.from('cotizaciones').select('*').order('fecha', { ascending: false }).limit(50),
+
+          sb.from('configuracion_comercial').select('clave, valor').eq('clave', DEFAULT_NOTES_KEY).maybeSingle()
+
+        ]);
+
+        proyectos = pRes.data || [];
+
+        planes = plRes.data || [];
+
+        modulos = mRes.data || [];
+
+        cotizaciones = cRes.data || [];
+
+
+
+        const syncStatusEl = document.getElementById('notas-sync-status');
+
+        if (!cfgRes.error && cfgRes.data && typeof cfgRes.data.valor === 'string') {
+
+          defaultNotesCache = cfgRes.data.valor;
+
+          writeLocalNotes(defaultNotesCache);
+
+          if (syncStatusEl) syncStatusEl.textContent = 'Centralizado en Supabase · Activo para todos los vendedores.';
+
+        } else {
+
+          defaultNotesCache = readLocalNotes();
+
+          if (syncStatusEl) {
+
+            syncStatusEl.textContent = cfgRes.error
+
+              ? 'Respaldo local activo (ejecuta el SQL de configuracion_comercial en Supabase para centralizar).'
+
+              : 'Centralizado en Supabase · Listo para guardar.';
+
+          }
+
+        }
+
+
+
+        const selProy = document.getElementById('cot-proyecto');
+
+        const selAdm = document.getElementById('admin-proyecto-select');
+
+        const opts = proyectos.filter(p => p.activo).map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+
+        selProy.innerHTML = opts;
+
+        selAdm.innerHTML = proyectos.map(p => `<option value="${p.id}">${p.nombre}${p.activo ? '' : ' (Inactivo)'}</option>`).join('');
+
+
+
+        const notesEl = document.getElementById('admin-notas-default');
+
+        if (notesEl) notesEl.value = getDefaultNotes();
+
+
+
+        renderCotizadorOptions();
+
+        renderHistory();
+
+        if (currentRole === 'admin') renderAdminCatalog();
+
+      };
+
+
+
+      // ================= COTIZADOR =================
+
+      const getCurrentCalc = () => {
+
+        const proyectoId = document.getElementById('cot-proyecto').value;
+
+        const modalidad = document.getElementById('cot-modalidad').value;
+
+        const colabs = Math.max(1, Number(document.getElementById('cot-colabs').value || 1));
+
+        const sedes = Math.max(1, Number(document.getElementById('cot-sedes').value || 1));
+
+        const ivaPct = Math.max(0, Number(document.getElementById('cot-iva-pct').value || 0));
+
+        const plan = planes.find(pl => pl.id === selectedPlanId);
+
+
+
+        const setup = plan ? Number(plan.setup_inicial_mxn) : 0;
+
+        const mensualBase = plan ? Math.max(Number(plan.minimo_mensual_mxn), colabs * Number(plan.tarifa_mensual_colab_mxn)) : 0;
+
+        const descPct = plan ? Number(plan.descuento_anual_pct || 0) : 0;
+
+
+
+        let modUnico = 0, modMensual = 0;
+
+        const modsSel = [];
+
+        modulos.filter(m => selectedModuloIds.has(m.id) && m.proyecto_id === proyectoId).forEach(m => {
+
+          const p = Number(m.precio_mxn);
+
+          let importe = 0;
+
+          if (m.tipo_cobro === 'unico') { importe = p; modUnico += p; }
+
+          else if (m.tipo_cobro === 'mensual_fijo') { importe = p; modMensual += p; }
+
+          else if (m.tipo_cobro === 'mensual_colab') { importe = p * colabs; modMensual += importe; }
+
+          modsSel.push({ id: m.id, nombre: m.nombre, tipo_cobro: m.tipo_cobro, precio_mxn: p, importe });
+
+        });
+
+
+
+        let subtotal = 0;
+
+        const lines = [];
+
+        if (plan) {
+
+          lines.push({ label: `Setup inicial (${plan.nombre})`, val: setup });
+
+          if (modalidad === 'mensual') {
+
+            lines.push({ label: `Mensualidad (${colabs} colabs., mín. ${fmt(plan.minimo_mensual_mxn)})`, val: mensualBase });
+
+            subtotal = setup + mensualBase + modUnico + modMensual;
+
+          } else if (modalidad === 'anual') {
+
+            const anualBruto = (mensualBase + modMensual) * 12;
+
+            const descuento = anualBruto * (descPct / 100);
+
+            lines.push({ label: `12 meses servicio + módulos recurrentes`, val: anualBruto });
+
+            lines.push({ label: `Descuento anual (${descPct}%)`, val: -descuento });
+
+            subtotal = setup + modUnico + (anualBruto - descuento);
+
+          } else if (modalidad === 'piloto') {
+
+            lines.push({ label: `Piloto 30 días (1 mes de servicio)`, val: mensualBase });
+
+            subtotal = mensualBase + modUnico + modMensual;
+
+          }
+
+        }
+
+        modsSel.forEach(m => lines.push({ label: `Módulo: ${m.nombre} (${m.tipo_cobro})`, val: m.importe }));
+
+        const iva = subtotal * (ivaPct / 100);
+
+        const total = subtotal + iva;
+
+
+
+        return { proyectoId, modalidad, colabs, sedes, ivaPct, plan, modsSel, lines, subtotal, iva, total };
+
+      };
+
+
+
+      const renderResumen = () => {
+
+        const c = getCurrentCalc();
+
+        document.getElementById('resumen-detalle').innerHTML = c.lines.map(l =>
+
+          `<div class="flex justify-between gap-2"><span>${l.label}</span><span class="font-mono ${l.val < 0 ? 'text-emerald-400' : 'text-slate-100'}">${fmt(l.val)}</span></div>`
+
+        ).join('') || '<p class="text-slate-500">Selecciona un plan para calcular.</p>';
+
+        document.getElementById('res-subtotal').textContent = fmt(c.subtotal);
+
+        document.getElementById('res-iva-label').textContent = c.ivaPct;
+
+        document.getElementById('res-iva').textContent = fmt(c.iva);
+
+        document.getElementById('res-total').textContent = fmt(c.total);
+
+      };
+
+
+
+      const renderCotizadorOptions = () => {
+
+        const proyId = document.getElementById('cot-proyecto').value;
+
+        const pList = planes.filter(p => p.proyecto_id === proyId && p.activo);
+
+        if (!pList.find(p => p.id === selectedPlanId)) selectedPlanId = pList[0]?.id || null;
+
+
+
+        document.getElementById('cot-planes-grid').innerHTML = pList.map(p => {
+
+          const active = p.id === selectedPlanId;
+
+          const expandedFeats = getExpandedFeatures(p);
+
+          return `
+
+            <button type="button" data-plan-id="${p.id}" class="flex flex-col text-left p-3.5 rounded-2xl border transition ${active ? 'border-sky-400 bg-sky-500/15' : 'border-slate-800 bg-[#060d1b]/80 hover:border-slate-600'}">
+
+              <div class="flex items-center justify-between gap-1 w-full">
+
+                <span class="text-sm font-black text-white">${p.nombre}</span>
+
+                ${p.etiqueta_destacada ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">${p.etiqueta_destacada}</span>` : ''}
+
+              </div>
+
+              <p class="text-[11px] text-slate-400 mt-1">${fmt(p.setup_inicial_mxn)} setup · ${fmt(p.tarifa_mensual_colab_mxn)}/colab</p>
+
+              <ul class="mt-2 space-y-0.5 text-[10px] text-slate-300">
+
+                ${expandedFeats.map(f => `<li>• ${escapeHtml(f)}</li>`).join('')}
+
+              </ul>
+
+            </button>`;
+
+        }).join('');
+
+
+
+        document.querySelectorAll('[data-plan-id]').forEach(btn => {
+
+          btn.addEventListener('click', () => {
+
+            selectedPlanId = btn.getAttribute('data-plan-id');
+
+            renderCotizadorOptions();
+
+          });
+
+        });
+
+
+
+        const mList = modulos.filter(m => m.proyecto_id === proyId && m.activo);
+
+        document.getElementById('cot-modulos-list').innerHTML = mList.map(m => `
+
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-800 bg-[#060d1b]/70 cursor-pointer hover:border-slate-600 text-xs">
+
+            <input type="checkbox" data-mod-id="${m.id}" ${selectedModuloIds.has(m.id) ? 'checked' : ''} class="mt-0.5 accent-sky-500" />
+
+            <div>
+
+              <p class="font-bold text-slate-100">${m.nombre}</p>
+
+              <p class="text-[10px] text-slate-400">${fmt(m.precio_mxn)} (${m.tipo_cobro})</p>
+
+            </div>
+
+          </label>`).join('');
+
+
+
+        document.querySelectorAll('[data-mod-id]').forEach(chk => {
+
+          chk.addEventListener('change', () => {
+
+            const id = chk.getAttribute('data-mod-id');
+
+            if (chk.checked) selectedModuloIds.add(id);
+
+            else selectedModuloIds.delete(id);
+
+            renderResumen();
+
+          });
+
+        });
+
+
+
+        renderResumen();
+
+      };
+
+
+
+      ['cot-proyecto', 'cot-modalidad', 'cot-colabs', 'cot-sedes', 'cot-iva-pct'].forEach(id => {
+
+        document.getElementById(id).addEventListener('input', () => {
+
+          if (id === 'cot-proyecto') renderCotizadorOptions();
+
+          else renderResumen();
+
+        });
+
+      });
+
+
+
+      // Guardar cotización
+
+      document.getElementById('btn-guardar-cot').addEventListener('click', async () => {
+
+        const empresa = document.getElementById('cot-empresa').value.trim();
+
+        if (!empresa) return toast('Ingresa el nombre de la empresa o cliente.', true);
+
+        const c = getCurrentCalc();
+
+        if (!c.plan) return toast('Selecciona un plan.', true);
+
+
+
+        const folio = genFolio();
+
+        const payload = {
+
+          folio,
+
+          proyecto_id: c.proyectoId,
+
+          cliente_empresa: empresa,
+
+          contacto: document.getElementById('cot-contacto').value.trim(),
+
+          sector: document.getElementById('cot-sector').value,
+
+          colaboradores: c.colabs,
+
+          sedes: c.sedes,
+
+          plan_id: c.plan.id,
+
+          modulos_seleccionados: c.modsSel,
+
+          modalidad: c.modalidad,
+
+          subtotal: c.subtotal,
+
+          iva_pct: c.ivaPct,
+
+          total: c.total,
+
+          estatus: 'borrador',
+
+          notas: document.getElementById('cot-notas').value.trim(),
+
+          creado_por: currentUser.id
+
+        };
+
+        const { error } = await sb.from('cotizaciones').insert(payload);
+
+        if (error) return toast('Error al guardar: ' + error.message, true);
+
+        document.getElementById('cot-folio-preview').textContent = folio;
+
+        toast(`Cotización ${folio} guardada en Supabase.`);
+
+        await loadAllData();
+
+      });
+
+
+
+      // Helper para llenar notas al pie en la impresión
+
+      const fillPrintNotes = (specificNote = '') => {
+
+        const defaultRaw = getDefaultNotes();
+
+        const defaultLines = defaultRaw.split('\n').map(l => l.trim()).filter(Boolean);
+
+        const wrap = document.getElementById('pr-notas-default-wrap');
+
+        const listEl = document.getElementById('pr-notas-default');
+
+        const noteEl = document.getElementById('pr-notas');
+
+
+
+        if (defaultLines.length) {
+
+          wrap.style.display = 'block';
+
+          listEl.innerHTML = defaultLines.map(l => `<li>${escapeHtml(l)}</li>`).join('');
+
+        } else {
+
+          wrap.style.display = 'none';
+
+          listEl.innerHTML = '';
+
+        }
+
+
+
+        const spec = String(specificNote || '').trim();
+
+        if (spec) {
+
+          noteEl.textContent = `Nota adicional: ${spec}`;
+
+          noteEl.style.display = 'block';
+
+        } else {
+
+          noteEl.textContent = '';
+
+          noteEl.style.display = 'none';
+
+        }
+
+      };
+
+
+
+      const fillPrintPlanFeatures = (plan) => {
+
+        const container = document.getElementById('pr-plan-features');
+
+        if (!plan) {
+
+          container.innerHTML = '<p class="text-slate-500">Sin plan seleccionado.</p>';
+
+          return;
+
+        }
+
+        const feats = getExpandedFeatures(plan);
+
+        container.innerHTML = `
+
+          <p class="font-bold text-slate-900 mb-1.5">Plan ${escapeHtml(plan.nombre)}${plan.subtitulo ? ` — <span class="font-normal text-slate-600">${escapeHtml(plan.subtitulo)}</span>` : ''}</p>
+
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-slate-700">
+
+            ${feats.map(f => `<li class="flex items-start gap-1.5"><span class="text-sky-700 font-bold">✓</span><span>${escapeHtml(f)}</span></li>`).join('')}
+
+          </ul>
+
+        `;
+
+      };
+
+
+
+      // Copiar WhatsApp (cotización actual)
+
+      document.getElementById('btn-copiar-wa').addEventListener('click', async () => {
+
+        const c = getCurrentCalc();
+
+        const emp = document.getElementById('cot-empresa').value.trim() || 'Cliente';
+
+        const txt = [
+
+          `*Cotización ${document.getElementById('cot-folio-preview').textContent} · AEGIS*`,
+
+          `Empresa: ${emp}`,
+
+          `Plan: ${c.plan?.nombre || '-'} (${c.modalidad})`,
+
+          `Alcance: ${c.colabs} colaboradores · ${c.sedes} sede(s)`,
+
+          `Subtotal: ${fmt(c.subtotal)}`,
+
+          `IVA (${c.ivaPct}%): ${fmt(c.iva)}`,
+
+          `*Total: ${fmt(c.total)} MXN*`,
+
+          document.getElementById('cot-notas').value.trim() ? `Notas: ${document.getElementById('cot-notas').value.trim()}` : ''
+
+        ].filter(Boolean).join('\n');
+
+        await navigator.clipboard.writeText(txt);
+
+        toast('Resumen copiado para WhatsApp.');
+
+      });
+
+
+
+      // Imprimir PDF (cotización actual)
+
+      document.getElementById('btn-imprimir-pdf').addEventListener('click', () => {
+
+        const c = getCurrentCalc();
+
+        document.getElementById('pr-folio').textContent = document.getElementById('cot-folio-preview').textContent;
+
+        document.getElementById('pr-fecha').textContent = new Date().toLocaleDateString('es-MX');
+
+        document.getElementById('pr-empresa').textContent = document.getElementById('cot-empresa').value.trim() || '-';
+
+        document.getElementById('pr-contacto').textContent = document.getElementById('cot-contacto').value.trim() || '-';
+
+        document.getElementById('pr-sector').textContent = document.getElementById('cot-sector').value;
+
+        document.getElementById('pr-alcance').textContent = `${c.colabs} colabs · ${c.sedes} sede(s) · ${c.modalidad}`;
+
+        fillPrintPlanFeatures(c.plan);
+
+        document.getElementById('pr-detalle').innerHTML = c.lines.map(l => `<div class="flex justify-between"><span>${escapeHtml(l.label)}</span><strong>${fmt(l.val)}</strong></div>`).join('');
+
+        document.getElementById('pr-subtotal').textContent = fmt(c.subtotal);
+
+        document.getElementById('pr-iva').textContent = `${fmt(c.iva)} (${c.ivaPct}%)`;
+
+        document.getElementById('pr-total').textContent = fmt(c.total);
+
+        fillPrintNotes(document.getElementById('cot-notas').value.trim());
+
+        window.print();
+
+      });
+
+
+
+      // ================= EXPORTAR HISTORIAL A EXCEL (.CSV UTF-8) =================
+
+      document.getElementById('btn-export-excel').addEventListener('click', () => {
+
+        if (!cotizaciones.length) return toast('No hay cotizaciones para exportar.', true);
+
+
+
+        const headers = ['Folio', 'Cliente', 'Contacto', 'Sector', 'Plan', 'Modalidad', 'Colaboradores', 'Sedes', 'Mensualidad', 'Subtotal MXN', 'IVA %', 'Total MXN', 'Estatus', 'Fecha', 'Notas'];
+
+        const csvEscape = (v) => {
+
+          const s = String(v ?? '').replace(/"/g, '""');
+
+          return `"${s}"`;
+
+        };
+
+
+
+        const rows = cotizaciones.map(c => {
+
+          const pl = planes.find(p => p.id === c.plan_id);
+
+          const mens = getCotMensualidadInfo(c);
+
+          return [
+
+            c.folio,
+
+            c.cliente_empresa,
+
+            c.contacto || '',
+
+            c.sector || '',
+
+            pl?.nombre || '-',
+
+            c.modalidad || '',
+
+            c.colaboradores ?? '',
+
+            c.sedes ?? 1,
+
+            mens.label,
+
+            Number(c.subtotal || 0).toFixed(2),
+
+            Number(c.iva_pct ?? 16),
+
+            Number(c.total || 0).toFixed(2),
+
+            c.estatus || 'borrador',
+
+            new Date(c.fecha).toLocaleDateString('es-MX'),
+
+            c.notas || ''
+
+          ].map(csvEscape).join(',');
+
+        });
+
+
+
+        const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+
+        link.href = url;
+
+        link.download = `AEGIS_Historial_Cotizaciones_${new Date().toISOString().slice(0, 10)}.csv`;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+
+        toast('Historial exportado para Excel.');
+
+      });
+
+
+
+      // ================= DETALLE Y REIMPRESIÓN DE HISTORIAL =================
+
+      const detailModal = document.getElementById('cot-detail-modal');
+
+      const closeDetailModal = () => detailModal.classList.add('hidden');
+
+      document.getElementById('btn-close-det-modal').addEventListener('click', closeDetailModal);
+
+      document.getElementById('btn-det-cerrar-footer').addEventListener('click', closeDetailModal);
+
+
+
+      const printSavedCotizacion = (cot) => {
+
+        const pl = planes.find(p => p.id === cot.plan_id);
+
+        const subtotal = Number(cot.subtotal || 0);
+
+        const ivaPct = Number(cot.iva_pct ?? 16);
+
+        const ivaVal = subtotal * (ivaPct / 100);
+
+        const total = Number(cot.total || 0);
+
+        const mods = Array.isArray(cot.modulos_seleccionados) ? cot.modulos_seleccionados : [];
+
+
+
+        const detailLines = [
+
+          `<div class="flex justify-between"><span>Plan: ${escapeHtml(pl?.nombre || '-')} (${escapeHtml(cot.modalidad || '-')}) · ${cot.colaboradores} colabs</span><strong>${fmt(subtotal)}</strong></div>`,
+
+          ...mods.map(m => {
+
+            const nombre = typeof m === 'string' ? m : (m.nombre || 'Módulo');
+
+            const tipo = m.tipo_cobro ? ` (${m.tipo_cobro})` : '';
+
+            const importe = m.importe !== undefined ? fmt(m.importe) : 'Incluido en subtotal';
+
+            return `<div class="flex justify-between text-slate-600"><span>• Módulo: ${escapeHtml(nombre)}${escapeHtml(tipo)}</span><span>${importe}</span></div>`;
+
+          })
+
+        ];
+
+
+
+        document.getElementById('pr-folio').textContent = cot.folio;
+
+        document.getElementById('pr-fecha').textContent = new Date(cot.fecha).toLocaleDateString('es-MX');
+
+        document.getElementById('pr-empresa').textContent = cot.cliente_empresa || '-';
+
+        document.getElementById('pr-contacto').textContent = cot.contacto || '-';
+
+        document.getElementById('pr-sector').textContent = cot.sector || '-';
+
+        document.getElementById('pr-alcance').textContent = `${cot.colaboradores} colabs · ${cot.sedes || 1} sede(s) · ${cot.modalidad}`;
+
+        fillPrintPlanFeatures(pl);
+
+        document.getElementById('pr-detalle').innerHTML = detailLines.join('');
+
+        document.getElementById('pr-subtotal').textContent = fmt(subtotal);
+
+        document.getElementById('pr-iva').textContent = `${fmt(ivaVal)} (${ivaPct}%)`;
+
+        document.getElementById('pr-total').textContent = fmt(total);
+
+        fillPrintNotes(cot.notas || '');
+
+        window.print();
+
+      };
+
+
+
+      const openDetailModal = (cot) => {
+
+        if (!cot) return;
+
+        activeDetailCot = cot;
+
+        const pl = planes.find(p => p.id === cot.plan_id);
+
+        const proy = proyectos.find(p => p.id === cot.proyecto_id);
+
+        const subtotal = Number(cot.subtotal || 0);
+
+        const ivaPct = Number(cot.iva_pct ?? 16);
+
+        const ivaVal = subtotal * (ivaPct / 100);
+
+        const mods = Array.isArray(cot.modulos_seleccionados) ? cot.modulos_seleccionados : [];
+
+        const expandedFeats = getExpandedFeatures(pl);
+
+        const mens = getCotMensualidadInfo(cot);
+
+
+
+        document.getElementById('det-modal-folio').textContent = cot.folio;
+
+        document.getElementById('det-modal-body').innerHTML = `
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+            <div class="p-3 rounded-2xl border border-slate-800 bg-[#060d1b]/80">
+
+              <p class="text-[10px] uppercase text-slate-400 font-bold">Cliente / Empresa</p>
+
+              <p class="text-sm font-black text-white mt-0.5">${escapeHtml(cot.cliente_empresa || '-')}</p>
+
+            </div>
+
+            <div class="p-3 rounded-2xl border border-slate-800 bg-[#060d1b]/80">
+
+              <p class="text-[10px] uppercase text-slate-400 font-bold">Contacto</p>
+
+              <p class="text-slate-200 mt-0.5">${escapeHtml(cot.contacto || 'No registrado')}</p>
+
+            </div>
+
+            <div class="p-3 rounded-2xl border border-slate-800 bg-[#060d1b]/80">
+
+              <p class="text-[10px] uppercase text-slate-400 font-bold">Proyecto / Plan</p>
+
+              <p class="text-slate-200 mt-0.5 font-semibold">${escapeHtml(proy?.nombre || 'AEGIS')} · ${escapeHtml(pl?.nombre || '-')} (${escapeHtml(cot.modalidad)})</p>
+
+            </div>
+
+            <div class="p-3 rounded-2xl border border-slate-800 bg-[#060d1b]/80">
+
+              <p class="text-[10px] uppercase text-slate-400 font-bold">Alcance y Sector</p>
+
+              <p class="text-slate-200 mt-0.5">${cot.colaboradores} colabs · ${cot.sedes || 1} sede(s) · ${escapeHtml(cot.sector || '-')}</p>
+
+            </div>
+
+            <div class="p-3 rounded-2xl border border-slate-800 bg-[#060d1b]/80">
+
+              <p class="text-[10px] uppercase text-slate-400 font-bold">Mensualidad</p>
+
+              <p class="text-sky-300 font-mono font-bold mt-0.5">${escapeHtml(mens.label)}</p>
+
+            </div>
+
+            <div class="p-3 rounded-2xl border border-slate-800 bg-[#060d1b]/80">
+
+              <p class="text-[10px] uppercase text-slate-400 font-bold">Estatus / Fecha</p>
+
+              <p class="text-slate-200 mt-0.5"><span class="text-sky-400 font-bold uppercase">${escapeHtml(cot.estatus || 'borrador')}</span> · ${new Date(cot.fecha).toLocaleDateString('es-MX')}</p>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="p-3.5 rounded-2xl border border-slate-800 bg-[#060d1b]/80 space-y-1.5">
+
+            <p class="text-[10px] uppercase text-sky-400 font-bold">Incluye Plan ${escapeHtml(pl?.nombre || '-')}</p>
+
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-200">
+
+              ${expandedFeats.map(f => `<li>✓ ${escapeHtml(f)}</li>`).join('') || '<li class="text-slate-500">Sin características registradas.</li>'}
+
+            </ul>
+
+          </div>
+
+
+
+          <div class="p-3.5 rounded-2xl border border-slate-800 bg-[#060d1b]/80 space-y-1.5">
+
+            <p class="text-[10px] uppercase text-sky-400 font-bold">Módulos adicionales seleccionados</p>
+
+            ${mods.length
+
+              ? `<ul class="space-y-1 text-slate-200">${mods.map(m => {
+
+                  const nombre = typeof m === 'string' ? m : (m.nombre || 'Módulo');
+
+                  const tipo = m.tipo_cobro ? ` (${m.tipo_cobro})` : '';
+
+                  const importe = m.importe !== undefined ? ` — <span class="font-mono font-bold">${fmt(m.importe)}</span>` : '';
+
+                  return `<li>• ${escapeHtml(nombre)}${escapeHtml(tipo)}${importe}</li>`;
+
+                }).join('')}</ul>`
+
+              : '<p class="text-slate-500">Sin módulos adicionales.</p>'}
+
+          </div>
+
+
+
+          <div class="p-3.5 rounded-2xl border border-slate-800 bg-[#060d1b]/80 space-y-1">
+
+            <div class="flex justify-between text-slate-300"><span>Subtotal</span><span class="font-mono font-bold">${fmt(subtotal)}</span></div>
+
+            <div class="flex justify-between text-slate-300"><span>IVA (${ivaPct}%)</span><span class="font-mono font-bold">${fmt(ivaVal)}</span></div>
+
+            <div class="flex justify-between text-base font-black text-sky-400 pt-1 border-t border-slate-800"><span>Total MXN</span><span class="font-mono">${fmt(cot.total)}</span></div>
+
+          </div>
+
+
+
+          <div class="p-3.5 rounded-2xl border border-slate-800 bg-[#060d1b]/80">
+
+            <p class="text-[10px] uppercase text-slate-400 font-bold">Notas comerciales</p>
+
+            <p class="text-slate-200 mt-1">${escapeHtml(cot.notas || 'Sin notas adicionales registradas.')}</p>
+
+          </div>
+
+        `;
+
+        detailModal.classList.remove('hidden');
+
+      };
+
+
+
+      document.getElementById('btn-det-imprimir').addEventListener('click', () => {
+
+        if (activeDetailCot) printSavedCotizacion(activeDetailCot);
+
+      });
+
+
+
+      document.getElementById('btn-det-copiar-wa').addEventListener('click', async () => {
+
+        if (!activeDetailCot) return;
+
+        const c = activeDetailCot;
+
+        const pl = planes.find(p => p.id === c.plan_id);
+
+        const subtotal = Number(c.subtotal || 0);
+
+        const ivaPct = Number(c.iva_pct ?? 16);
+
+        const ivaVal = subtotal * (ivaPct / 100);
+
+        const txt = [
+
+          `*Cotización ${c.folio} · AEGIS*`,
+
+          `Empresa: ${c.cliente_empresa || '-'}`,
+
+          `Plan: ${pl?.nombre || '-'} (${c.modalidad})`,
+
+          `Alcance: ${c.colaboradores} colaboradores · ${c.sedes || 1} sede(s)`,
+
+          `Subtotal: ${fmt(subtotal)}`,
+
+          `IVA (${ivaPct}%): ${fmt(ivaVal)}`,
+
+          `*Total: ${fmt(c.total)} MXN*`,
+
+          c.notas ? `Notas: ${c.notas}` : ''
+
+        ].filter(Boolean).join('\n');
+
+        await navigator.clipboard.writeText(txt);
+
+        toast('Resumen de cotización copiado para WhatsApp.');
+
+      });
+
+
+
+      // Historial
+
+      const renderHistory = () => {
+
+        const tbody = document.getElementById('cot-history-body');
+
+        tbody.innerHTML = cotizaciones.map(c => {
+
+          const pl = planes.find(p => p.id === c.plan_id);
+
+          const mens = getCotMensualidadInfo(c);
+
+          return `
+
+            <tr class="hover:bg-slate-800/40">
+
+              <td class="py-2.5 pr-3">
+
+                <button type="button" data-view-id="${c.id}" class="font-mono font-bold text-sky-400 hover:text-sky-300 hover:underline text-left">
+
+                  ${c.folio}
+
+                </button>
+
+              </td>
+
+              <td class="py-2.5 pr-3 font-semibold text-white">${escapeHtml(c.cliente_empresa)}</td>
+
+              <td class="py-2.5 pr-3 text-slate-300">${escapeHtml(pl?.nombre || '-')} · ${escapeHtml(c.modalidad)}</td>
+
+              <td class="py-2.5 pr-3">${c.colaboradores}</td>
+
+              <td class="py-2.5 pr-3 font-mono font-semibold ${c.modalidad === 'anual' ? 'text-emerald-400' : 'text-sky-300'}">${escapeHtml(mens.label)}</td>
+
+              <td class="py-2.5 pr-3 font-mono font-bold">${fmt(c.total)}</td>
+
+              <td class="py-2.5 pr-3">
+
+                <select data-est-id="${c.id}" class="input-aegis !py-1 !px-2 !text-[11px] !w-auto">
+
+                  ${['borrador', 'enviada', 'aprobada', 'rechazada'].map(st => `<option value="${st}" ${c.estatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+
+                </select>
+
+              </td>
+
+              <td class="py-2.5 pr-3 text-slate-400">${new Date(c.fecha).toLocaleDateString('es-MX')}</td>
+
+              <td class="py-2.5 text-right whitespace-nowrap">
+
+                <button type="button" data-view-id="${c.id}" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-bold text-[11px] mr-1">
+
+                  Ver
+
+                </button>
+
+                <button type="button" data-print-id="${c.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-[11px]">
+
+                  Imprimir
+
+                </button>
+
+              </td>
+
+            </tr>`;
+
+        }).join('') || '<tr><td colspan="9" class="py-4 text-center text-slate-500">Sin cotizaciones registradas.</td></tr>';
+
+
+
+        document.querySelectorAll('[data-view-id]').forEach(btn => {
+
+          btn.addEventListener('click', () => {
+
+            const cot = cotizaciones.find(x => x.id === btn.getAttribute('data-view-id'));
+
+            openDetailModal(cot);
+
+          });
+
+        });
+
+
+
+        document.querySelectorAll('[data-print-id]').forEach(btn => {
+
+          btn.addEventListener('click', () => {
+
+            const cot = cotizaciones.find(x => x.id === btn.getAttribute('data-print-id'));
+
+            if (cot) printSavedCotizacion(cot);
+
+          });
+
+        });
+
+
+
+        document.querySelectorAll('[data-est-id]').forEach(sel => {
+
+          sel.addEventListener('change', async () => {
+
+            const { error } = await sb.from('cotizaciones').update({ estatus: sel.value }).eq('id', sel.getAttribute('data-est-id'));
+
+            if (error) toast(error.message, true);
+
+            else {
+
+              const target = cotizaciones.find(x => x.id === sel.getAttribute('data-est-id'));
+
+              if (target) target.estatus = sel.value;
+
+              toast('Estatus actualizado.');
+
+            }
+
+          });
+
+        });
+
+      };
+
+      document.getElementById('btn-refresh-cots').addEventListener('click', loadAllData);
+
+
+
+      // ================= ADMIN CATÁLOGO =================
+
+      const modal = document.getElementById('cat-modal');
+
+      const modalTitle = document.getElementById('cat-modal-title');
+
+      const modalForm = document.getElementById('cat-modal-form');
+
+      document.getElementById('btn-close-cat-modal').addEventListener('click', () => modal.classList.add('hidden'));
+
+
+
+      document.getElementById('btn-guardar-notas-default').addEventListener('click', async () => {
+
+        const val = document.getElementById('admin-notas-default').value;
+
+        const { error } = await sb
+
+          .from('configuracion_comercial')
+
+          .upsert({
+
+            clave: DEFAULT_NOTES_KEY,
+
+            valor: val,
+
+            actualizado_por: currentUser?.id || null,
+
+            actualizado_en: new Date().toISOString()
+
+          }, { onConflict: 'clave' });
+
+
+
+        if (error) {
+
+          writeLocalNotes(val);
+
+          defaultNotesCache = val;
+
+          return toast('Error en Supabase (se guardó respaldo local): ' + error.message, true);
+
+        }
+
+
+
+        defaultNotesCache = val;
+
+        writeLocalNotes(val);
+
+        const syncStatusEl = document.getElementById('notas-sync-status');
+
+        if (syncStatusEl) syncStatusEl.textContent = 'Centralizado en Supabase · Activo para todos los vendedores.';
+
+        toast('Notas comerciales centralizadas en Supabase.');
+
+      });
+
+
+
+      const renderAdminCatalog = () => {
+
+        document.getElementById('admin-proyectos-list').innerHTML = proyectos.map(p => `
+
+          <div class="p-4 rounded-2xl border border-slate-800 bg-[#060d1b]/80 space-y-1.5">
+
+            <div class="flex justify-between items-center">
+
+              <span class="font-black text-white text-sm">${p.nombre}</span>
+
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${p.activo ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-700 text-slate-300'}">${p.activo ? 'Activo' : 'Inactivo'}</span>
+
+            </div>
+
+            <p class="text-[11px] font-mono text-sky-400">/${p.slug}</p>
+
+            <p class="text-xs text-slate-400">${p.descripcion || ''}</p>
+
+          </div>`).join('');
+
+
+
+        const proyId = document.getElementById('admin-proyecto-select').value;
+
+        document.getElementById('admin-planes-list').innerHTML = planes.filter(p => p.proyecto_id === proyId).map(p => `
+
+          <div class="p-4 rounded-2xl border border-slate-800 bg-[#060d1b]/80 space-y-2 text-xs">
+
+            <div class="flex justify-between items-start gap-2">
+
+              <div>
+
+                <p class="text-sm font-black text-white">${p.nombre}</p>
+
+                <p class="text-[11px] text-slate-400">${p.subtitulo || ''}</p>
+
+              </div>
+
+              <button type="button" data-edit-plan="${p.id}" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold hover:bg-sky-500/30">Editar</button>
+
+            </div>
+
+            <p class="font-mono text-slate-200">Setup: ${fmt(p.setup_inicial_mxn)} · Colab: ${fmt(p.tarifa_mensual_colab_mxn)} · Mín: ${fmt(p.minimo_mensual_mxn)}</p>
+
+            <p class="text-[10px] text-slate-400">Desc. anual: ${p.descuento_anual_pct}% · A medida: ${p.es_a_medida ? 'Sí' : 'No'}</p>
+
+          </div>`).join('');
+
+
+
+        document.getElementById('admin-modulos-list').innerHTML = modulos.filter(m => m.proyecto_id === proyId).map(m => `
+
+          <div class="p-3.5 rounded-2xl border border-slate-800 bg-[#060d1b]/80 flex items-center justify-between gap-3 text-xs">
+
+            <div>
+
+              <p class="font-bold text-white">${m.nombre}</p>
+
+              <p class="text-[11px] text-slate-400">${fmt(m.precio_mxn)} · ${m.tipo_cobro}</p>
+
+            </div>
+
+            <button type="button" data-edit-mod="${m.id}" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold hover:bg-sky-500/30">Editar</button>
+
+          </div>`).join('');
+
+
+
+        document.querySelectorAll('[data-edit-plan]').forEach(btn => btn.addEventListener('click', () => openPlanModal(planes.find(x => x.id === btn.getAttribute('data-edit-plan')))));
+
+        document.querySelectorAll('[data-edit-mod]').forEach(btn => btn.addEventListener('click', () => openModuloModal(modulos.find(x => x.id === btn.getAttribute('data-edit-mod')))));
+
+      };
+
+
+
+      document.getElementById('admin-proyecto-select').addEventListener('change', renderAdminCatalog);
+
+
+
+      document.getElementById('btn-nuevo-proyecto').addEventListener('click', () => {
+
+        modalTitle.textContent = 'Nuevo Proyecto de Venta';
+
+        modalForm.innerHTML = `
+
+          <div><label class="font-bold text-slate-300">Nombre</label><input name="nombre" required class="input-aegis mt-1" /></div>
+
+          <div><label class="font-bold text-slate-300">Slug (único, sin espacios)</label><input name="slug" required class="input-aegis mt-1" placeholder="ej. control-flotillas" /></div>
+
+          <div><label class="font-bold text-slate-300">Descripción</label><textarea name="descripcion" class="input-aegis mt-1"></textarea></div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold">Guardar Proyecto</button>`;
+
+        modalForm.onsubmit = async (e) => {
+
+          e.preventDefault();
+
+          const fd = new FormData(modalForm);
+
+          const { error } = await sb.from('proyectos_venta').insert({
+
+            nombre: fd.get('nombre'), slug: fd.get('slug'), descripcion: fd.get('descripcion'), activo: true
+
+          });
+
+          if (error) return toast(error.message, true);
+
+          modal.classList.add('hidden'); toast('Proyecto creado.'); await loadAllData();
+
+        };
+
+        modal.classList.remove('hidden');
+
+      });
+
+
+
+      const openPlanModal = (pl = null) => {
+
+        const proyId = pl ? pl.proyecto_id : document.getElementById('admin-proyecto-select').value;
+
+        modalTitle.textContent = pl ? `Editar Plan: ${pl.nombre}` : 'Nuevo Plan';
+
+        const featsText = pl && Array.isArray(pl.caracteristicas) ? pl.caracteristicas.join('\n') : '';
+
+        modalForm.innerHTML = `
+
+          <div class="grid grid-cols-2 gap-2">
+
+            <div><label class="font-bold text-slate-300">Nombre</label><input name="nombre" required value="${pl?.nombre || ''}" class="input-aegis mt-1" /></div>
+
+            <div><label class="font-bold text-slate-300">Etiqueta destacada</label><input name="etiqueta_destacada" value="${pl?.etiqueta_destacada || ''}" class="input-aegis mt-1" /></div>
+
+          </div>
+
+          <div><label class="font-bold text-slate-300">Subtítulo</label><input name="subtitulo" value="${pl?.subtitulo || ''}" class="input-aegis mt-1" /></div>
+
+          <div><label class="font-bold text-slate-300">Características (una por línea)</label><textarea name="caracteristicas" rows="4" class="input-aegis mt-1">${featsText}</textarea></div>
+
+          <div class="grid grid-cols-2 gap-2">
+
+            <div><label class="font-bold text-slate-300">Setup inicial MXN</label><input name="setup_inicial_mxn" type="number" step="0.01" value="${pl?.setup_inicial_mxn ?? 0}" class="input-aegis mt-1" /></div>
+
+            <div><label class="font-bold text-slate-300">Tarifa mensual/colab</label><input name="tarifa_mensual_colab_mxn" type="number" step="0.01" value="${pl?.tarifa_mensual_colab_mxn ?? 0}" class="input-aegis mt-1" /></div>
+
+            <div><label class="font-bold text-slate-300">Mínimo mensual MXN</label><input name="minimo_mensual_mxn" type="number" step="0.01" value="${pl?.minimo_mensual_mxn ?? 0}" class="input-aegis mt-1" /></div>
+
+            <div><label class="font-bold text-slate-300">Descuento anual %</label><input name="descuento_anual_pct" type="number" step="0.1" value="${pl?.descuento_anual_pct ?? 15}" class="input-aegis mt-1" /></div>
+
+          </div>
+
+          <div><label class="font-bold text-slate-300">Notas</label><textarea name="notas" rows="2" class="input-aegis mt-1">${pl?.notas || ''}</textarea></div>
+
+          <label class="flex items-center gap-2 font-bold text-slate-300"><input type="checkbox" name="es_a_medida" ${pl?.es_a_medida ? 'checked' : ''} /> Es plan a la medida</label>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold">Guardar Plan</button>`;
+
+        modalForm.onsubmit = async (e) => {
+
+          e.preventDefault();
+
+          const fd = new FormData(modalForm);
+
+          const payload = {
+
+            proyecto_id: proyId,
+
+            nombre: fd.get('nombre'),
+
+            subtitulo: fd.get('subtitulo'),
+
+            etiqueta_destacada: fd.get('etiqueta_destacada'),
+
+            caracteristicas: String(fd.get('caracteristicas') || '').split('\n').map(s => s.trim()).filter(Boolean),
+
+            es_a_medida: fd.get('es_a_medida') === 'on',
+
+            setup_inicial_mxn: Number(fd.get('setup_inicial_mxn')),
+
+            tarifa_mensual_colab_mxn: Number(fd.get('tarifa_mensual_colab_mxn')),
+
+            minimo_mensual_mxn: Number(fd.get('minimo_mensual_mxn')),
+
+            descuento_anual_pct: Number(fd.get('descuento_anual_pct')),
+
+            notas: fd.get('notas'),
+
+            activo: true
+
+          };
+
+          const res = pl
+
+            ? await sb.from('planes').update(payload).eq('id', pl.id)
+
+            : await sb.from('planes').insert(payload);
+
+          if (res.error) return toast(res.error.message, true);
+
+          modal.classList.add('hidden'); toast('Plan guardado.'); await loadAllData();
+
+        };
+
+        modal.classList.remove('hidden');
+
+      };
+
+      document.getElementById('btn-nuevo-plan').addEventListener('click', () => openPlanModal(null));
+
+
+
+      const openModuloModal = (m = null) => {
+
+        const proyId = m ? m.proyecto_id : document.getElementById('admin-proyecto-select').value;
+
+        modalTitle.textContent = m ? `Editar Módulo: ${m.nombre}` : 'Nuevo Módulo Adicional';
+
+        modalForm.innerHTML = `
+
+          <div><label class="font-bold text-slate-300">Nombre</label><input name="nombre" required value="${m?.nombre || ''}" class="input-aegis mt-1" /></div>
+
+          <div><label class="font-bold text-slate-300">Descripción</label><textarea name="descripcion" class="input-aegis mt-1">${m?.descripcion || ''}</textarea></div>
+
+          <div class="grid grid-cols-2 gap-2">
+
+            <div><label class="font-bold text-slate-300">Tipo de cobro</label>
+
+              <select name="tipo_cobro" class="input-aegis mt-1">
+
+                <option value="unico" ${m?.tipo_cobro === 'unico' ? 'selected' : ''}>unico</option>
+
+                <option value="mensual_fijo" ${m?.tipo_cobro === 'mensual_fijo' ? 'selected' : ''}>mensual_fijo</option>
+
+                <option value="mensual_colab" ${m?.tipo_cobro === 'mensual_colab' ? 'selected' : ''}>mensual_colab</option>
+
+              </select>
+
+            </div>
+
+            <div><label class="font-bold text-slate-300">Precio MXN</label><input name="precio_mxn" type="number" step="0.01" value="${m?.precio_mxn ?? 0}" class="input-aegis mt-1" /></div>
+
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold">Guardar Módulo</button>`;
+
+        modalForm.onsubmit = async (e) => {
+
+          e.preventDefault();
+
+          const fd = new FormData(modalForm);
+
+          const payload = {
+
+            proyecto_id: proyId,
+
+            nombre: fd.get('nombre'),
+
+            descripcion: fd.get('descripcion'),
+
+            tipo_cobro: fd.get('tipo_cobro'),
+
+            precio_mxn: Number(fd.get('precio_mxn')),
+
+            activo: true
+
+          };
+
+          const res = m
+
+            ? await sb.from('modulos_adicionales').update(payload).eq('id', m.id)
+
+            : await sb.from('modulos_adicionales').insert(payload);
+
+          if (res.error) return toast(res.error.message, true);
+
+          modal.classList.add('hidden'); toast('Módulo guardado.'); await loadAllData();
+
+        };
+
+        modal.classList.remove('hidden');
+
+      };
+
+      document.getElementById('btn-nuevo-modulo').addEventListener('click', () => openModuloModal(null));
+
+
+
+      initSession();
+
+    })();
+
+  </script>
+
+</body>
+
+</html>
