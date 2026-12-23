@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="vehiculos_3d_leaflet.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -747,8 +748,12 @@
           }).addTo(histMap);
         }
 
-        layerStart = L.circleMarker(routeCoords[0], { radius: 7, color: '#fff', weight: 2, fillColor: '#22c55e', fillOpacity: 1 }).addTo(histMap).bindTooltip('Inicio');
-        layerEnd = L.circleMarker(routeCoords[routeCoords.length - 1], { radius: 7, color: '#fff', weight: 2, fillColor: '#ef4444', fillOpacity: 1 }).addTo(histMap).bindTooltip('Destino');
+        const icono = AEGISVehiculos3D.crearIconoVehiculo3D({
+  tipo: unidad.tipo,       // 'auto', 'camion' o 'trailer'
+  estado: unidad.estado,   // 'movimiento', 'detenido', 'alerta' o 'apagado'
+  rumbo: unidad.rumbo      // 0 a 360 grados
+});
+L.marker([unidad.lat, unidad.lng], { icon: icono }).addTo(mapa);
 
         updateVehicleAtIndex(playbackIdx, false);
       }
