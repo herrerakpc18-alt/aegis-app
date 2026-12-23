@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS — Portal Central de Módulos</title>
+  <style>
+    :root {
+      --navy-950: #06101c;
+      --navy-900: #0b192c;
+      --navy-800: #132844;
+      --navy-700: #1d3b61;
+      --cyan: #00e5ff;
+      --cyan-soft: rgba(0, 229, 255, 0.14);
+      --silver: #d8e2ec;
+      --text-main: #f4f8fc;
+      --text-muted: #9eb3c7;
+      --danger: #ff5c7a;
+      --ok: #2ee59d;
+      --radius: 18px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(0, 229, 255, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(29, 59, 97, 0.45), transparent 40%),
+        linear-gradient(145deg, var(--navy-950) 0%, var(--navy-900) 55%, #081525 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 28px;
+      background: #000000;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-brand img.logo-horizontal {
+      height: 44px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .topbar-brand .session-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-left: 1px solid rgba(216, 226, 236, 0.2);
+      padding-left: 14px;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .role-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--cyan-soft);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: var(--cyan);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .btn-logout {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(216, 226, 236, 0.25);
+      background: transparent;
+      color: var(--silver);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--danger);
+      color: #ffd3dc;
+      background: rgba(255, 92, 122, 0.12);
+    }
+
+    /* ===== PORTAL / MENU ===== */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 24px 72px;
+      flex: 1;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background: linear-gradient(135deg, rgba(19, 40, 68, 0.82), rgba(6, 16, 28, 0.88));
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      border-radius: 20px;
+      padding: 22px 32px;
+      margin-bottom: 28px;
+    }
+
+    .hero-text h1 {
+      font-size: 1.75rem;
+      margin-bottom: 8px;
+    }
+
+    .hero-text p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 640px;
+      line-height: 1.5;
+    }
+
+    /* Robot flotante limpio (usa tu PNG transparente directo) */
+    .hero-robot {
+      width: 136px;
+      height: 136px;
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      display: grid;
+      place-items: center;
+      animation: floatRobot 3.6s ease-in-out infinite;
+    }
+
+    .hero-robot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: transparent;
+      filter: drop-shadow(0 12px 18px rgba(0, 229, 255, 0.24));
+    }
+
+    @keyframes floatRobot {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .module-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(19, 40, 68, 0.78), rgba(11, 25, 44, 0.9));
+      border: 1px solid rgba(216, 226, 236, 0.14);
+      border-radius: var(--radius);
+      padding: 26px 20px;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .module-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(0, 229, 255, 0.65);
+      box-shadow: 0 18px 36px rgba(0, 229, 255, 0.16);
+    }
+
+    .icon-frame {
+      width: 112px;
+      height: 112px;
+      border-radius: 24px;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.12), rgba(6, 16, 28, 0.65));
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      padding: 8px;
+    }
+
+    .icon-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .module-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .module-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .module-link-tag {
+      margin-top: auto;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--cyan);
+      letter-spacing: 0.03em;
+    }
+
+    /* Botón flotante de mascota AEGIS limpio */
+    .robot-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 76px;
+      height: 76px;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+      z-index: 40;
+      padding: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .robot-fab:hover {
+      transform: scale(1.08);
+    }
+
+    .robot-fab img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: transparent;
+      filter: drop-shadow(0 8px 16px rgba(0, 229, 255, 0.35));
+    }
+
+    /* ===== MODAL DE LOGIN POR MÓDULO ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 9, 17, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(11, 25, 44, 0.96);
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      border-radius: 22px;
+      padding: 30px 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(216, 226, 236, 0.22);
+      background: rgba(6, 16, 28, 0.7);
+      color: var(--silver);
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .brand-head {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .brand-head .logo-vertical-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      margin-bottom: 12px;
+    }
+
+    .brand-head .logo-vertical-wrap img {
+      max-height: 92px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      filter: brightness(1.22) contrast(1.08) drop-shadow(0 6px 14px rgba(0, 229, 255, 0.2));
+    }
+
+    .brand-head h2 {
+      font-size: 1.2rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .brand-head p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--silver);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(216, 226, 236, 0.2);
+      background: rgba(6, 16, 28, 0.82);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #00b8d4, var(--cyan));
+      color: var(--navy-950);
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.35);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      text-align: center;
+      display: none;
+    }
+
+    .alert.error {
+      display: block;
+      background: rgba(255, 92, 122, 0.14);
+      border: 1px solid rgba(255, 92, 122, 0.45);
+      color: #ffd3dc;
+    }
+
+    .mode-note {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(216, 226, 236, 0.12);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(216, 226, 236, 0.08);
+    }
+
+    @media (max-width: 680px) {
+      .topbar { padding: 12px 16px; flex-wrap: wrap; }
+      .topbar-brand .session-sub { display: none; }
+      .user-area { width: 100%; justify-content: space-between; }
+      .hero { flex-direction: column-reverse; text-align: center; padding: 22px 20px; }
+      .hero-robot { width: 108px; height: 108px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== PORTAL PRINCIPAL (ABRE DIRECTAMENTE) ===== -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img class="logo-horizontal" src="assets/logo_aegis_horizontal.png" alt="AEGIS Consultoría y Seguridad" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='assets/logo_aegis_horizontal.jpg';}" />
+      <span class="session-sub" id="userEmailDisplay">Sin sesión iniciada</span>
+    </div>
+
+    <div class="user-area">
+      <span id="userRoleBadge" class="role-pill hidden">OPERADOR</span>
+      <button id="logoutBtn" class="btn-logout hidden" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <div class="hero-text">
+        <h1>Menú de Módulos</h1>
+        <p>Selecciona la aplicación a la que deseas ingresar. Al elegir un módulo se te solicitará tu usuario y contraseña según tus permisos.</p>
+      </div>
+      <div class="hero-robot" title="Asistente AEGIS">
+        <img src="assets/robot.png" alt="Robot AEGIS" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='icons/robot.png';}" />
+      </div>
+    </div>
+
+    <div id="modulesGrid" class="grid"></div>
+  </main>
+
+  <button class="robot-fab" type="button" title="Asistente AEGIS" onclick="alert('¡Hola! Soy el asistente AEGIS. Haz clic en cualquier módulo e ingresa tus credenciales para acceder.')">
+    <img src="assets/robot.png" alt="Asistente AEGIS" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='icons/robot.png';}" />
+  </button>
+
+  <footer>
+    AEGIS Consultoría y Seguridad · Portal centralizado
+  </footer>
+
+  <!-- ===== MODAL DE ACCESO POR MÓDULO ===== -->
+  <div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="login-card">
+      <button id="closeModalBtn" class="modal-close" type="button" aria-label="Cerrar">&times;</button>
+
+      <div class="brand-head">
+        <div class="logo-vertical-wrap">
+          <img src="assets/logo_aegis_vertical.png" alt="AEGIS Consultoría y Seguridad" />
+        </div>
+        <h2 id="modalTitle">Acceso al Módulo</h2>
+        <p id="modalSubtitle">Ingresa tu usuario y contraseña para continuar.</p>
+      </div>
+
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="emailInput">Usuario / Correo electrónico</label>
+          <input id="emailInput" type="text" placeholder="admin o usuario@aegis-consultoria.com" required />
+        </div>
+        <div class="field">
+          <label for="passwordInput">Contraseña</label>
+          <input id="passwordInput" type="password" placeholder="••••••••" required />
+        </div>
+        <button id="loginBtn" class="btn-primary" type="submit">Ingresar al Módulo</button>
+        <div id="loginError" class="alert"></div>
+      </form>
+
+      <div class="mode-note" id="modeNote">
+        Acceso listo para <strong>Supabase Auth</strong>.<br />
+        Configura <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> en el script.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 1) CONFIGURACIÓN DE SUPABASE (opcional hasta conectar tu proyecto)
+     * Si dejas SUPABASE_URL vacío, se activa el modo demo local.
+     */
+    const SUPABASE_URL = "";       // Ej: "https://tu-proyecto.supabase.co"
+    const SUPABASE_ANON_KEY = "";  // Ej: "eyJhbGciOi..."
+
+    /**
+     * 2) CATÁLOGO DE MÓDULOS, RUTAS Y ROLES PERMITIDOS
+     * Ajusta los archivos href según los nombres reales en tu carpeta.
+     */
+    const MODULES = [
+      {
+        id: "pase_de_lista",
+        title: "Pase de Lista",
+        description: "Registro de asistencia con biometría facial, geocerca y confirmación.",
+        href: "index.html",
+        icon: "icons/pase_de_lista.png",
+        roles: ["admin", "supervisor", "operador"]
+      },
+      {
+        id: "tablero_control",
+        title: "Tablero de Control",
+        description: "Indicadores, cumplimiento operativo, métricas y supervisión en tiempo real.",
+        href: "tablero.html",
+        icon: "icons/tablero_control.png",
+        roles: ["admin", "supervisor"]
+      },
+      {
+        id: "rondines_gps",
+        title: "Rondines GPS",
+        description: "Control de recorridos, puntos de verificación, evidencias y geocercas.",
+        href: "rondines.html",
+        icon: "icons/rondines_gps.png",
+        roles: ["admin", "supervisor", "operador"]
+      },
+      {
+        id: "cotizador",
+        title: "Cotizador B2B",
+        description: "Generación de propuestas comerciales, planes y módulos adicionales AEGIS.",
+        href: "cotizador.html",
+        icon: "icons/cotizador.png",
+        roles: ["admin"]
+      }
+    ];
+
+    const modulesGrid = document.getElementById("modulesGrid");
+    const userEmailDisplay = document.getElementById("userEmailDisplay");
+    const userRoleBadge = document.getElementById("userRoleBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const loginModal = document.getElementById("loginModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSubtitle = document.getElementById("modalSubtitle");
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginError = document.getElementById("loginError");
+    const modeNote = document.getElementById("modeNote");
+
+    const useSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    let selectedModule = null;
+
+    if (!useSupabase) {
+      modeNote.innerHTML =
+        'Modo <strong>demo local</strong> activo:<br>' +
+        'Admin: <code>admin</code> o <code>admin@aegis-consultoria.com</code> / <code>aegis2027</code><br>' +
+        'Supervisor: <code>supervisor</code> / <code>super123</code><br>' +
+        'Operador: <code>operador</code> / <code>operador123</code>';
+    }
+
+    function getSession() {
+      const saved = sessionStorage.getItem("aegis_session");
+      if (!saved) return null;
+      try {
+        return JSON.parse(saved);
+      } catch (_) {
+        sessionStorage.removeItem("aegis_session");
+        return null;
+      }
+    }
+
+    function updateSessionUI() {
+      const session = getSession();
+      if (session) {
+        userEmailDisplay.textContent = session.email;
+        userRoleBadge.textContent = session.role.toUpperCase();
+        userRoleBadge.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+      } else {
+        userEmailDisplay.textContent = "Sin sesión iniciada";
+        userRoleBadge.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+      }
+    }
+
+    function showError(msg) {
+      loginError.textContent = msg;
+      loginError.className = "alert error";
+    }
+
+    function clearError() {
+      loginError.textContent = "";
+      loginError.className = "alert";
+    }
+
+    function openModuleModal(mod) {
+      selectedModule = mod;
+      clearError();
+      passwordInput.value = "";
+      modalTitle.textContent = mod.title;
+      modalSubtitle.textContent = `Ingresa tus credenciales para acceder a ${mod.title}.`;
+      loginModal.classList.remove("hidden");
+      setTimeout(() => emailInput.focus(), 80);
+    }
+
+    function closeModuleModal() {
+      loginModal.classList.add("hidden");
+      selectedModule = null;
+      clearError();
+    }
+
+    function renderModules() {
+      modulesGrid.innerHTML = MODULES.map(m => `
+        <button class="module-card" type="button" data-module-id="${m.id}">
+          <div class="icon-frame">
+            <img src="${m.icon}" alt="Ícono de ${m.title}" loading="lazy" />
+          </div>
+          <h3>${m.title}</h3>
+          <p>${m.description}</p>
+          <span class="module-link-tag">Ingresar al módulo &rarr;</span>
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".module-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-module-id");
+          const mod = MODULES.find(x => x.id === id);
+          if (!mod) return;
+
+          const currentSession = getSession();
+          if (currentSession && mod.roles.includes(currentSession.role)) {
+            window.location.href = mod.href;
+            return;
+          }
+          openModuleModal(mod);
+        });
+      });
+    }
+
+    async function signInWithSupabase(email, password) {
+      const authRes = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({ email, password })
+      });
+
+      const authData = await authRes.json();
+      if (!authRes.ok || !authData.access_token) {
+        throw new Error(authData.error_description || authData.msg || "Credenciales inválidas.");
+      }
+
+      let role = "operador";
+      try {
+        const roleRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/usuarios_roles?select=rol&email=eq.${encodeURIComponent(email)}`,
+          {
+            headers: {
+              "apikey": SUPABASE_ANON_KEY,
+              "Authorization": `Bearer ${authData.access_token}`
+            }
+          }
+        );
+        if (roleRes.ok) {
+          const rows = await roleRes.json();
+          if (rows && rows[0] && rows[0].rol) {
+            role = String(rows[0].rol).toLowerCase();
+          }
+        }
+      } catch (_) {}
+
+      return {
+        email: authData.user?.email || email,
+        role,
+        token: authData.access_token
+      };
+    }
+
+    function signInDemo(user, password) {
+      const u = user.trim().toLowerCase();
+      const p = password.trim();
+      if ((u === "admin" || u === "admin@aegis-consultoria.com") && (p === "aegis2027" || p === "Aegis2027")) {
+        return { email: "admin@aegis-consultoria.com", role: "admin", token: "demo-admin" };
+      }
+      if ((u === "supervisor" || u === "supervisor@aegis-consultoria.com") && p === "super123") {
+        return { email: "supervisor@aegis-consultoria.com", role: "supervisor", token: "demo-supervisor" };
+      }
+      if ((u === "operador" || u === "operador@aegis-consultoria.com") && p === "operador123") {
+        return { email: "operador@aegis-consultoria.com", role: "operador", token: "demo-operador" };
+      }
+      throw new Error("Usuario o contraseña incorrectos en modo demo.");
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedModule) return;
+
+      clearError();
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Validando...";
+
+      try {
+        const userVal = emailInput.value.trim();
+        const passVal = passwordInput.value;
+        const session = useSupabase
+          ? await signInWithSupabase(userVal, passVal)
+          : signInDemo(userVal, passVal);
+
+        if (!selectedModule.roles.includes(session.role)) {
+          throw new Error(`Tu rol (${session.role.toUpperCase()}) no tiene permiso para acceder a ${selectedModule.title}.`);
+        }
+
+        sessionStorage.setItem("aegis_session", JSON.stringify(session));
+        updateSessionUI();
+        window.location.href = selectedModule.href;
+      } catch (err) {
+        showError(err.message || "No se pudo validar el acceso.");
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Ingresar al Módulo";
+      }
+    });
+
+    closeModalBtn.addEventListener("click", closeModuleModal);
+    loginModal.addEventListener("click", (e) => {
+      if (e.target === loginModal) closeModuleModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !loginModal.classList.contains("hidden")) {
+        closeModuleModal();
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.removeItem("aegis_session");
+      updateSessionUI();
+    });
+
+    updateSessionUI();
+    renderModules();
+  </script>
+</body>
+</html>
