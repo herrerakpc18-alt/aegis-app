@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS GPS &amp; Rondines · Suite Modular (Irapuato)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #050a16;
+      --panel: #0b1530;
+      --panel-2: #0f1c3f;
+      --line: rgba(148, 179, 255, 0.18);
+      --text: #eef3ff;
+      --muted: #93a4c9;
+      --cyan: #00d4ff;
+      --blue: #2f6bd0;
+      --gold: #f5c542;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 85% 0%, rgba(47, 107, 208, 0.24), transparent 55%),
+        linear-gradient(rgba(148, 179, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 179, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 56px 56px, 56px 56px;
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .aegis-panel {
+      background: rgba(11, 21, 48, 0.94);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .aegis-panel-2 {
+      background: rgba(15, 28, 63, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .aegis-input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #060d20;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .aegis-input:focus { border-color: var(--cyan); }
+
+    .btn-aegis {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .btn-cyan { background: var(--blue); color: #fff; }
+    .btn-cyan:hover { filter: brightness(1.12); }
+    .btn-gold { background: var(--gold); color: #050a16; }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-ghost { background: rgba(255,255,255,0.04); border-color: var(--line); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--cyan); color: #fff; }
+    .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .btn-danger.active { background: rgba(239,68,68,0.38); color: #fff; border-color: #ef4444; }
+    .btn-aegis:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .tab-btn.active {
+      color: #fff;
+      background: var(--panel-2);
+      border-color: rgba(0, 212, 255, 0.4);
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.12);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-cyan { background: rgba(0,212,255,0.14); color: var(--cyan); }
+    .badge-gold { background: rgba(245,197,66,0.16); color: var(--gold); }
+    .badge-ok { background: rgba(34,197,94,0.16); color: #4ade80; }
+    .badge-warn { background: rgba(245,158,11,0.16); color: #fbbf24; }
+    .badge-bad { background: rgba(239,68,68,0.18); color: #f87171; }
+
+    .speed-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid var(--line);
+      background: #060d20;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .speed-btn.active {
+      background: rgba(0,212,255,0.2);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .map-fallback {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 48% 52%, rgba(0,212,255,0.10), transparent 45%),
+        linear-gradient(rgba(148,179,255,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,179,255,0.08) 1px, transparent 1px),
+        #071127;
+      background-size: 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+      overflow: hidden;
+    }
+    .leaflet-container { background: #071127; font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body>
+  <!-- Barra superior -->
+  <header class="sticky top-0 z-40 border-b border-[rgba(148,179,255,0.18)] bg-[#0b1530]/95 backdrop-blur">
+    <div class="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(0,212,255,0.4)] bg-[#050a16] text-lg font-black text-[#f5c542]">
+          A
+        </div>
+        <div>
+          <div class="text-sm font-extrabold tracking-wide text-white">AEGIS GPS &amp; Rondines</div>
+          <div class="mono text-[11px] text-[#93a4c9]">Irapuato, Gto. · Corredores Viales &amp; TK303F</div>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1" id="nav-tabs">
+        <button class="tab-btn active" data-tab="historico">Histórico de Ruta</button>
+        <button class="tab-btn" data-tab="mapa">Mapa en Vivo</button>
+        <button class="tab-btn" data-tab="unidades">Unidades y GPS (TK303F)</button>
+        <button class="tab-btn" data-tab="celular">Transmisor Celular</button>
+        <button class="tab-btn" data-tab="rondines">Rondines</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast no bloqueante -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl border border-[rgba(0,212,255,0.45)] bg-[#0b1530] px-4 py-3 text-xs font-semibold text-white shadow-2xl"></div>
+
+  <main class="mx-auto max-w-[1480px] p-4">
+    <!-- ===================================================== -->
+    <!-- 1. HISTÓRICO DE RUTA (OSRM + CORREDOR + REPRODUCTOR)   -->
+    <!-- ===================================================== -->
+    <section id="view-historico" class="grid grid-cols-1 gap-4 lg:grid-cols-[380px_1fr]">
+      <aside class="flex flex-col gap-3">
+        <!-- Info unidad y estado de corredor -->
+        <div class="aegis-panel p-4">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Histórico de Recorrido</h2>
+              <p class="mono text-[11px] text-[#93a4c9]">Ajustado a vialidades · Irapuato</p>
+            </div>
+            <span id="corridor-badge" class="badge badge-ok">● EN CORREDOR</span>
+          </div>
+
+          <label class="mb-1 block text-xs text-[#93a4c9]">Unidad / Ruta</label>
+          <select id="hist-unit" class="aegis-input mb-3">
+            <option value="danone">NP300 Danone · Colón → 45D → Villa Madrid</option>
+            <option value="patrulla">Patrulla 01 (TK303F) · Solidaridad → DHL</option>
+            <option value="supervisor">Supervisor Campo · AT&amp;T → Michelin</option>
+          </select>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="aegis-panel-2 p-2.5">
+              <div class="text-[10px] uppercase text-[#93a4c9]">Dist. al corredor</div>
+              <div id="hist-dist" class="mono text-lg font-bold text-[#00d4ff]">0 m</div>
+            </div>
+            <div class="aegis-panel-2 p-2.5">
+              <div class="text-[10px] uppercase text-[#93a4c9]">Velocidad</div>
+              <div id="hist-speed" class="mono text-lg font-bold text-white">38 km/h</div>
+            </div>
+            <div class="aegis-panel-2 p-2.5">
+              <div class="text-[10px] uppercase text-[#93a4c9]">Lecturas fuera</div>
+              <div id="hist-out-streak" class="mono text-base font-bold text-[#fbbf24]">0 / 3</div>
+            </div>
+            <div class="aegis-panel-2 p-2.5">
+              <div class="text-[10px] uppercase text-[#93a4c9]">Alertas desvío</div>
+              <div id="hist-alerts-count" class="mono text-base font-bold text-[#f87171]">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles de Reproductor -->
+        <div class="aegis-panel p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-bold text-white">Reproductor de ruta</span>
+            <div class="flex gap-1">
+              <button class="speed-btn active" data-speed="1">1x</button>
+              <button class="speed-btn" data-speed="2">2x</button>
+              <button class="speed-btn" data-speed="4">4x</button>
+            </div>
+          </div>
+          <div class="mb-2 flex gap-2">
+            <button id="btn-play" class="btn-aegis btn-gold flex-1">▶ Play</button>
+            <button id="btn-pause" class="btn-aegis btn-ghost flex-1">❚❚ Pausa</button>
+            <button id="btn-reset" class="btn-aegis btn-ghost">↺</button>
+          </div>
+          <input id="hist-scrubber" type="range" min="0" max="100" value="0" class="w-full accent-[#00d4ff]" />
+          <div class="mono mt-1 flex justify-between text-[11px] text-[#93a4c9]">
+            <span id="hist-step-label">Punto 1 / 1</span>
+            <span id="hist-source-label">OSRM / Vialidades</span>
+          </div>
+        </div>
+
+        <!-- Controles de Geocerca tipo Corredor -->
+        <div class="aegis-panel p-4">
+          <h3 class="mb-2 text-xs font-bold uppercase tracking-wider text-[#00d4ff]">Geocerca · Corredor Carretero</h3>
+          <div class="mb-3">
+            <div class="mb-1 flex justify-between text-xs">
+              <span class="text-[#93a4c9]">Ancho de corredor (tolerancia)</span>
+              <span id="lbl-corridor-width" class="mono font-bold text-[#f5c542]">200 m</span>
+            </div>
+            <input id="rng-corridor-width" type="range" min="60" max="500" step="10" value="200" class="w-full accent-[#f5c542]" />
+          </div>
+          <div class="mb-3">
+            <div class="mb-1 flex justify-between text-xs">
+              <span class="text-[#93a4c9]">Lecturas de gracia anti-rebote</span>
+              <span id="lbl-grace" class="mono font-bold text-white">3 lecturas</span>
+            </div>
+            <input id="rng-grace" type="range" min="1" max="6" step="1" value="3" class="w-full accent-[#00d4ff]" />
+          </div>
+          <div class="mb-3 flex items-center justify-between text-xs">
+            <label class="flex cursor-pointer items-center gap-2 text-[#cbd5e1]">
+              <input id="chk-raw-layer" type="checkbox" checked class="accent-[#93a4c9]" />
+              Mostrar puntos GPS crudos (auditoría)
+            </label>
+          </div>
+          <button id="btn-detour" class="btn-aegis btn-danger w-full">Simular desvío de ruta (OFF)</button>
+        </div>
+
+        <!-- Log breve de eventos -->
+        <div class="aegis-panel p-4">
+          <div class="mb-1 flex items-center justify-between">
+            <h3 class="text-xs font-bold text-white">Bitácora de corredor</h3>
+            <span id="route-status" class="mono text-[10px] text-[#93a4c9]">Listo</span>
+          </div>
+          <div id="corridor-log" class="mono max-h-[120px] space-y-1 overflow-y-auto text-[11px] text-[#93a4c9]"></div>
+        </div>
+      </aside>
+
+      <div class="aegis-panel relative h-[680px] overflow-hidden">
+        <div id="hist-map" class="h-full w-full"></div>
+        <div id="hist-fallback" class="map-fallback hidden">
+          <div class="mono absolute left-3 top-3 z-20 rounded-lg border border-[rgba(148,179,255,0.2)] bg-[#050a16]/90 px-3 py-1.5 text-[11px] text-[#93a4c9]">
+            Respaldo visual SVG · Calles Irapuato, Gto.
+          </div>
+          <svg id="hist-svg" class="h-full w-full" viewBox="0 0 920 680"></svg>
+        </div>
+        <!-- Leyenda flotante -->
+        <div class="absolute bottom-3 left-3 z-[450] flex flex-wrap items-center gap-3 rounded-xl border border-[rgba(148,179,255,0.22)] bg-[#050a16]/90 px-3 py-2 text-[11px]">
+          <span class="flex items-center gap-1.5"><i class="inline-block h-1.5 w-4 rounded bg-[#3b4cff]"></i> Ruta ajustada a calles</span>
+          <span class="flex items-center gap-1.5"><i class="inline-block h-3 w-4 rounded bg-[#00d4ff]/25 border border-[#00d4ff]/60"></i> Corredor permitido</span>
+          <span class="flex items-center gap-1.5"><i class="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#93a4c9]"></i> GPS crudo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 2. MAPA EN VIVO                                       -->
+    <!-- ===================================================== -->
+    <section id="view-mapa" class="hidden grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr]">
+      <aside class="flex flex-col gap-3">
+        <div class="aegis-panel p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">Unidades en Irapuato</h2>
+            <span class="badge badge-ok">● REALTIME</span>
+          </div>
+          <div id="live-unit-list" class="space-y-2"></div>
+        </div>
+        <div class="aegis-panel p-4 text-xs text-[#93a4c9]">
+          Haz clic en cualquier unidad para centrar el mapa en vivo. Los equipos físicos (<span class="mono text-[#00d4ff]">TK303F</span>) y celulares (<span class="mono text-[#f5c542]">PWA</span>) comparten el mismo tablero.
+        </div>
+      </aside>
+      <div class="aegis-panel relative h-[640px] overflow-hidden">
+        <div id="live-map" class="h-full w-full"></div>
+        <div id="live-fallback" class="map-fallback hidden">
+          <svg id="live-svg" class="h-full w-full" viewBox="0 0 920 640"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 3. UNIDADES Y GPS (TK303F)                            -->
+    <!-- ===================================================== -->
+    <section id="view-unidades" class="hidden space-y-4">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="aegis-panel p-5">
+          <h2 class="mb-3 text-base font-bold text-white">Alta de Unidad y Vinculación de IMEI</h2>
+          <form id="form-device" class="space-y-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-xs text-[#93a4c9]">Nombre de unidad</label>
+                <input id="dev-name" required placeholder="Ej. Patrulla 02 - DHL" class="aegis-input" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-[#93a4c9]">Cliente</label>
+                <select id="dev-client" class="aegis-input">
+                  <option>Danone</option>
+                  <option>DHL Supply</option>
+                  <option>Michelin</option>
+                  <option>AT&amp;T</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label class="mb-1 block text-xs text-[#93a4c9]">Modelo / Origen</label>
+                <select id="dev-model" class="aegis-input">
+                  <option value="TK303F">TK303F</option>
+                  <option value="GT06">GT06</option>
+                  <option value="Teltonika FMB920">Teltonika FMB920</option>
+                  <option value="Celular PWA">Celular PWA</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-[#93a4c9]">Protocolo</label>
+                <select id="dev-proto" class="aegis-input mono">
+                  <option value="gps103">gps103</option>
+                  <option value="gt06">gt06</option>
+                  <option value="teltonika">teltonika</option>
+                  <option value="osmand">osmand</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-[#93a4c9]">Intervalo (seg)</label>
+                <input id="dev-int" type="number" min="3" max="60" value="5" class="aegis-input mono" />
+              </div>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs text-[#93a4c9]">IMEI / Device ID</label>
+              <input id="dev-imei" required placeholder="358899001234567" class="aegis-input mono" />
+            </div>
+            <button type="submit" class="btn-aegis btn-gold">Guardar Unidad y GPS</button>
+          </form>
+        </div>
+
+        <div class="aegis-panel p-5">
+          <h2 class="mb-2 text-base font-bold text-white">Comandos SMS · TK303F (gps103)</h2>
+          <div class="space-y-2 mono text-xs">
+            <div class="aegis-panel-2 flex justify-between px-3 py-2"><span>begin123456</span><span class="text-[#93a4c9]">Inicializar</span></div>
+            <div class="aegis-panel-2 flex justify-between px-3 py-2"><span>apn123456 internet.itelcel.com</span><span class="text-[#93a4c9]">APN</span></div>
+            <div class="aegis-panel-2 flex justify-between px-3 py-2"><span>adminip123456 TU_IP_VPS 5001</span><span class="text-[#93a4c9]">Traccar TCP</span></div>
+            <div class="aegis-panel-2 flex justify-between px-3 py-2"><span>fix005s***n123456</span><span class="text-[#f5c542]">Cada 5s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="aegis-panel overflow-x-auto p-5">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-[rgba(148,179,255,0.18)] text-[#93a4c9]">
+              <th class="py-2 pr-3">Unidad</th>
+              <th class="py-2 pr-3">Cliente</th>
+              <th class="py-2 pr-3">Modelo</th>
+              <th class="py-2 pr-3">Protocolo</th>
+              <th class="py-2 pr-3">IMEI / ID</th>
+              <th class="py-2">Intervalo</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-devices" class="divide-y divide-[rgba(148,179,255,0.1)]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 4. TRANSMISOR CELULAR                                 -->
+    <!-- ===================================================== -->
+    <section id="view-celular" class="hidden">
+      <div class="mx-auto max-w-md aegis-panel p-6">
+        <div class="mb-4 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">Transmisor Celular PWA</h2>
+            <p class="text-xs text-[#93a4c9]">Rastreo móvil cuando no hay equipo físico.</p>
+          </div>
+          <span class="badge badge-gold">MÓVIL</span>
+        </div>
+        <label class="mb-1 block text-xs text-[#93a4c9]">Elemento / Unidad</label>
+        <select id="cel-unit" class="aegis-input mb-3">
+          <option>Supervisor Campo Celular · Michelin</option>
+          <option>Guardia Rondín 2 · AT&amp;T</option>
+          <option>NP300 Danone (Respaldo)</option>
+        </select>
+        <label class="mb-1 block text-xs text-[#93a4c9]">Intervalo de envío</label>
+        <select id="cel-int" class="aegis-input mb-4 mono">
+          <option value="3000">3s</option>
+          <option value="5000" selected>5s</option>
+          <option value="10000">10s</option>
+        </select>
+        <div class="flex gap-2">
+          <button id="cel-start" class="btn-aegis btn-cyan flex-1">Iniciar</button>
+          <button id="cel-stop" class="btn-aegis btn-danger flex-1" disabled>Detener</button>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <div class="aegis-panel-2 p-3">
+            <div class="text-[11px] text-[#93a4c9]">Envíos realizados</div>
+            <div id="cel-count" class="mono text-2xl font-bold text-[#00d4ff]">0</div>
+          </div>
+          <div class="aegis-panel-2 p-3">
+            <div class="text-[11px] text-[#93a4c9]">Estado</div>
+            <div id="cel-state" class="mono text-sm font-bold text-[#93a4c9]">DETENIDO</div>
+          </div>
+        </div>
+        <div id="cel-coords" class="mono mt-3 rounded-lg bg-white/5 px-3 py-2 text-xs text-[#93a4c9]">
+          20.684000, -101.351000 · ±6 m
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 5. RONDINES                                           -->
+    <!-- ===================================================== -->
+    <section id="view-rondines" class="hidden space-y-4">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-[380px_1fr]">
+        <div class="aegis-panel p-5">
+          <h2 class="mb-3 text-base font-bold text-white">Captura de punto QR / NFC</h2>
+          <form id="form-rondin" class="space-y-3">
+            <div>
+              <label class="mb-1 block text-xs text-[#93a4c9]">Punto de control</label>
+              <select id="rnd-point" class="aegis-input"></select>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs text-[#93a4c9]">Elemento</label>
+              <input id="rnd-guard" required value="Oficial Ramírez" class="aegis-input" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="mb-1 block text-xs text-[#93a4c9]">Latitud</label>
+                <input id="rnd-lat" type="number" step="any" value="20.6970" class="aegis-input mono" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-[#93a4c9]">Longitud</label>
+                <input id="rnd-lng" type="number" step="any" value="-101.3610" class="aegis-input mono" />
+              </div>
+            </div>
+            <button type="submit" class="btn-aegis btn-gold w-full">Validar Geocerca y Registrar</button>
+          </form>
+          <div id="rnd-msg" class="mt-3 rounded-lg bg-white/5 px-3 py-2 text-xs text-[#93a4c9]">Listo para validar.</div>
+        </div>
+
+        <div class="aegis-panel overflow-x-auto p-5">
+          <h3 class="mb-3 text-sm font-bold text-white">Cumplimiento de rondines</h3>
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-[rgba(148,179,255,0.18)] text-[#93a4c9]">
+                <th class="py-2 pr-3">Código</th>
+                <th class="py-2 pr-3">Punto</th>
+                <th class="py-2 pr-3">Radio</th>
+                <th class="py-2 pr-3">Distancia</th>
+                <th class="py-2">Estatus</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-rondines" class="divide-y divide-[rgba(148,179,255,0.1)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function () {
+      // =====================================================
+      // FÓRMULAS DE DISTANCIA A CORREDOR CARRETERO
+      // =====================================================
+      function metersToSegment_(lat, lng, aLat, aLng, bLat, bLng) {
+        const cosLat = Math.cos((lat * Math.PI) / 180);
+        const x = lng * cosLat * 111320;
+        const y = lat * 110540;
+        const x1 = aLng * cosLat * 111320;
+        const y1 = aLat * 110540;
+        const x2 = bLng * cosLat * 111320;
+        const y2 = bLat * 110540;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(x - x1, y - y1);
+        const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / lenSq));
+        return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
+      }
+
+      function minDistanceToRouteMeters_(lat, lng, routeLatLngs) {
+        if (!Array.isArray(routeLatLngs) || routeLatLngs.length < 2) return Infinity;
+        let minDist = Infinity;
+        for (let i = 0; i < routeLatLngs.length - 1; i++) {
+          const [aLat, aLng] = routeLatLngs[i];
+          const [bLat, bLng] = routeLatLngs[i + 1];
+          const d = metersToSegment_(lat, lng, aLat, aLng, bLat, bLng);
+          if (d < minDist) minDist = d;
+        }
+        return minDist;
+      }
+
+      // =====================================================
+      // DATOS REALISTAS DE IRAPUATO, GTO.
+      // (Av. Colón, C. Hidra, Libramiento/45D, Blvd. Solidaridad)
+      // =====================================================
+      const ROUTES = {
+        danone: {
+          label: 'NP300 Danone · Colón → 45D → Villa Madrid',
+          // Puntos crudos de auditoría (más espaciados)
+          raw: [
+            [20.6948, -101.3608], [20.6895, -101.3612], [20.6836, -101.3618],
+            [20.6788, -101.3627], [20.6745, -101.3609], [20.6698, -101.3596],
+            [20.6682, -101.3552], [20.6691, -101.3504]
+          ],
+          // Fallback detallado por calles y vueltas reales (sin línea recta A->B)
+          fallbackStreet: [
+            [20.6948, -101.3608], [20.6930, -101.3610], [20.6912, -101.3611],
+            [20.6895, -101.3612], [20.6876, -101.3614], [20.6856, -101.3616],
+            [20.6836, -101.3618], [20.6814, -101.3621], [20.6798, -101.3624],
+            [20.6788, -101.3627], [20.6781, -101.3631], [20.6774, -101.3624],
+            [20.6762, -101.3617], [20.6745, -101.3609], [20.6728, -101.3604],
+            [20.6711, -101.3599], [20.6698, -101.3596], [20.6688, -101.3591],
+            [20.6685, -101.3578], [20.6683, -101.3564], [20.6682, -101.3552],
+            [20.6688, -101.3545], [20.6682, -101.3536], [20.6686, -101.3522],
+            [20.6691, -101.3504]
+          ]
+        },
+        patrulla: {
+          label: 'Patrulla 01 (TK303F) · Solidaridad → DHL',
+          raw: [
+            [20.6885, -101.3470], [20.6820, -101.3442], [20.6752, -101.3408], [20.6715, -101.3385]
+          ],
+          fallbackStreet: [
+            [20.6885, -101.3470], [20.6868, -101.3462], [20.6845, -101.3452],
+            [20.6820, -101.3442], [20.6798, -101.3431], [20.6774, -101.3419],
+            [20.6752, -101.3408], [20.6736, -101.3398], [20.6724, -101.3390],
+            [20.6715, -101.3385]
+          ]
+        },
+        supervisor: {
+          label: 'Supervisor Campo · AT&T → Michelin',
+          raw: [
+            [20.6635, -101.3690], [20.6708, -101.3610], [20.6780, -101.3560], [20.6842, -101.3510]
+          ],
+          fallbackStreet: [
+            [20.6635, -101.3690], [20.6656, -101.3665], [20.6678, -101.3640],
+            [20.6708, -101.3610], [20.6732, -101.3594], [20.6758, -101.3578],
+            [20.6780, -101.3560], [20.6805, -101.3540], [20.6824, -101.3524],
+            [20.6842, -101.3510]
+          ]
+        }
+      };
+
+      const LIVE_UNITS = [
+        { id: 'l1', name: 'Patrulla 01 TK303F', client: 'DHL Supply', model: 'TK303F', proto: 'gps103', imei: '358899001001122', interval: 5, lat: 20.6715, lng: -101.3385, speed: 41, color: '#00d4ff' },
+        { id: 'l2', name: 'NP300 Danone', client: 'Danone', model: 'Teltonika FMB920', proto: 'teltonika', imei: '864201049928110', interval: 5, lat: 20.6948, lng: -101.3608, speed: 38, color: '#38bdf8' },
+        { id: 'l3', name: 'Supervisor Campo Celular', client: 'Michelin', model: 'Celular PWA', proto: 'osmand', imei: 'CEL-SUP-101', interval: 3, lat: 20.6842, lng: -101.3510, speed: 5, color: '#f5c542' }
+      ];
+
+      const RONDINES = [
+        { code: 'RND-DAN-01', name: 'Acceso Danone', lat: 20.6970, lng: -101.3610, radius: 120, dist: 14, status: 'AL_CORRIENTE' },
+        { code: 'RND-DHL-02', name: 'Patio DHL Supply', lat: 20.6715, lng: -101.3385, radius: 140, dist: 28, status: 'AL_CORRIENTE' },
+        { code: 'RND-MCH-03', name: 'Subestación Michelin', lat: 20.6842, lng: -101.3510, radius: 100, dist: 162, status: 'FUERA' }
+      ];
+
+      // Estado del reproductor histórico
+      let histMap = null;
+      let liveMap = null;
+      let histUseFallback = false;
+      let liveUseFallback = false;
+      let routeCoords = [];       // Geometría ajustada a vialidades
+      let rawCoords = [];         // Puntos crudos de auditoría
+      let playbackIdx = 0;
+      let playTimer = null;
+      let speedMult = 1;
+      let simulateDetour = false;
+      let outOfCorridorStreak = 0;
+      let deviationAlerts = 0;
+      let alertActiveForCurrentStreak = false;
+
+      // Capas Leaflet de Histórico
+      let layerCorridor = null;
+      let layerSnapped = null;
+      let layerRaw = null;
+      let layerStart = null;
+      let layerEnd = null;
+      let layerVehicle = null;
+      let celTimer = null;
+      let celCount = 0;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 3000);
+      }
+
+      function addLog(text, colorClass = 'text-[#93a4c9]') {
+        const log = document.getElementById('corridor-log');
+        const line = document.createElement('div');
+        line.className = colorClass;
+        line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+        log.prepend(line);
+        while (log.children.length > 25) log.removeChild(log.lastChild);
+      }
+
+      // Obtiene traza ajustada a calles con OSRM /route/v1/driving o fallback detallado
+      async function fetchSnappedRoute(routeKey) {
+        const spec = ROUTES[routeKey];
+        rawCoords = spec.raw.slice();
+        document.getElementById('route-status').textContent = 'Ajustando a calles...';
+
+        try {
+          const coordsStr = spec.raw.map(([lat, lng]) => `${lng},${lat}`).join(';');
+          const url = `https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`;
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 3500);
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(t);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const pts = data?.routes?.[0]?.geometry?.coordinates;
+          if (Array.isArray(pts) && pts.length >= 2) {
+            document.getElementById('hist-source-label').textContent = 'OSRM (vialidades)';
+            document.getElementById('route-status').textContent = 'OSRM OK';
+            return pts.map(([lng, lat]) => [lat, lng]);
+          }
+          throw new Error('Sin geometría');
+        } catch (_e) {
+          document.getElementById('hist-source-label').textContent = 'Fallback calles Irapuato';
+          document.getElementById('route-status').textContent = 'Fallback local';
+          return spec.fallbackStreet.slice();
+        }
+      }
+
+      function initHistMap() {
+        try {
+          if (typeof L === 'undefined') throw new Error('Sin Leaflet');
+          histMap = L.map('hist-map').setView([20.680, -101.356], 14);
+          const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+          });
+          let errs = 0;
+          tiles.on('tileerror', () => {
+            errs++;
+            if (errs > 5 && !histUseFallback) {
+              histUseFallback = true;
+              document.getElementById('hist-map').classList.add('hidden');
+              document.getElementById('hist-fallback').classList.remove('hidden');
+              renderHistFallbackSvg();
+            }
+          });
+          tiles.addTo(histMap);
+        } catch (_e) {
+          histUseFallback = true;
+          document.getElementById('hist-map').classList.add('hidden');
+          document.getElementById('hist-fallback').classList.remove('hidden');
+        }
+      }
+
+      // Convierte metros a píxeles de pantalla aproximados para dibujar el corredor translúcido en Leaflet
+      function corridorWeightPx(meters) {
+        if (!histMap) return 24;
+        const z = histMap.getZoom();
+        const metersPerPx = (156543.03392 * Math.cos((20.68 * Math.PI) / 180)) / Math.pow(2, z);
+        return Math.max(10, Math.round((meters * 2) / metersPerPx));
+      }
+
+      function drawHistLayers() {
+        const widthM = Number(document.getElementById('rng-corridor-width').value) || 200;
+        const showRaw = document.getElementById('chk-raw-layer').checked;
+
+        if (histUseFallback) {
+          renderHistFallbackSvg();
+          return;
+        }
+        if (!histMap || routeCoords.length < 2) return;
+
+        if (layerCorridor) histMap.removeLayer(layerCorridor);
+        if (layerSnapped) histMap.removeLayer(layerSnapped);
+        if (layerRaw) histMap.removeLayer(layerRaw);
+        if (layerStart) histMap.removeLayer(layerStart);
+        if (layerEnd) histMap.removeLayer(layerEnd);
+
+        // Pasillo/Buffer visual del corredor carretero
+        layerCorridor = L.polyline(routeCoords, {
+          color: '#00d4ff',
+          weight: corridorWeightPx(widthM),
+          opacity: 0.20,
+          lineCap: 'round',
+          lineJoin: 'round'
+        }).addTo(histMap);
+
+        // Ruta ajustada a calles (estilo azul intenso tipo Google Maps)
+        layerSnapped = L.polyline(routeCoords, {
+          color: '#3b4cff',
+          weight: 5,
+          opacity: 0.96,
+          lineCap: 'round',
+          lineJoin: 'round'
+        }).addTo(histMap);
+
+        // Capa opcional GPS crudo punteada
+        if (showRaw) {
+          layerRaw = L.polyline(rawCoords, {
+            color: '#93a4c9',
+            weight: 2,
+            dashArray: '5,7',
+            opacity: 0.75
+          }).addTo(histMap);
+        }
+
+        layerStart = L.circleMarker(routeCoords[0], { radius: 7, color: '#fff', weight: 2, fillColor: '#22c55e', fillOpacity: 1 }).addTo(histMap).bindTooltip('Inicio');
+        layerEnd = L.circleMarker(routeCoords[routeCoords.length - 1], { radius: 7, color: '#fff', weight: 2, fillColor: '#ef4444', fillOpacity: 1 }).addTo(histMap).bindTooltip('Destino');
+
+        updateVehicleAtIndex(playbackIdx, false);
+      }
+
+      function renderHistFallbackSvg() {
+        const svg = document.getElementById('hist-svg');
+        if (!svg || routeCoords.length < 2) return;
+        const lats = routeCoords.map((p) => p[0]);
+        const lngs = routeCoords.map((p) => p[1]);
+        const minLat = Math.min(...lats) - 0.005;
+        const maxLat = Math.max(...lats) + 0.005;
+        const minLng = Math.min(...lngs) - 0.006;
+        const maxLng = Math.max(...lngs) + 0.006;
+        const proj = ([lat, lng]) => [
+          ((lng - minLng) / (maxLng - minLng)) * 840 + 40,
+          630 - ((lat - minLat) / (maxLat - minLat)) * 580
+        ];
+
+        const widthM = Number(document.getElementById('rng-corridor-width').value) || 200;
+        const pxWidth = Math.max(16, Math.round(widthM / 7));
+        const snappedPts = routeCoords.map((c) => proj(c).join(',')).join(' ');
+        const rawPts = rawCoords.map((c) => proj(c).join(',')).join(' ');
+        const showRaw = document.getElementById('chk-raw-layer').checked;
+
+        const curPos = getEffectivePosition(playbackIdx);
+        const [vx, vy] = proj(curPos);
+        const [sx, sy] = proj(routeCoords[0]);
+        const [ex, ey] = proj(routeCoords[routeCoords.length - 1]);
+
+        svg.innerHTML = `
+          <polyline points="${snappedPts}" fill="none" stroke="#00d4ff" stroke-opacity="0.22" stroke-width="${pxWidth}" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="${snappedPts}" fill="none" stroke="#3b4cff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          ${showRaw ? `<polyline points="${rawPts}" fill="none" stroke="#93a4c9" stroke-width="2" stroke-dasharray="6 6" />` : ''}
+          <circle cx="${sx}" cy="${sy}" r="8" fill="#22c55e" stroke="#fff" stroke-width="2" />
+          <circle cx="${ex}" cy="${ey}" r="8" fill="#ef4444" stroke="#fff" stroke-width="2" />
+          <circle cx="${vx}" cy="${vy}" r="10" fill="${outOfCorridorStreak >= Number(document.getElementById('rng-grace').value) ? '#ef4444' : '#f5c542'}" stroke="#fff" stroke-width="2.5" />
+        `;
+      }
+
+      // Devuelve la posición real o con desvío simulado (para probar corredor + gracia)
+      function getEffectivePosition(idx) {
+        const base = routeCoords[idx] || routeCoords[0];
+        if (!simulateDetour) return base;
+        // Desvía ~420 m hacia el poniente sobre la calle para demostrar detección real
+        return [base[0], base[1] - 0.0040];
+      }
+
+      function updateVehicleAtIndex(idx, evaluate = true) {
+        if (routeCoords.length === 0) return;
+        playbackIdx = Math.max(0, Math.min(routeCoords.length - 1, idx));
+        const pos = getEffectivePosition(playbackIdx);
+        const distM = minDistanceToRouteMeters_(pos[0], pos[1], routeCoords);
+        const widthM = Number(document.getElementById('rng-corridor-width').value) || 200;
+        const graceLimit = Number(document.getElementById('rng-grace').value) || 3;
+
+        document.getElementById('hist-scrubber').max = String(Math.max(0, routeCoords.length - 1));
+        document.getElementById('hist-scrubber').value = String(playbackIdx);
+        document.getElementById('hist-step-label').textContent = `Punto ${playbackIdx + 1} / ${routeCoords.length}`;
+        document.getElementById('hist-dist').textContent = `${Math.round(distM)} m`;
+        document.getElementById('hist-speed').textContent = `${simulateDetour ? 44 : Math.round(28 + (playbackIdx % 5) * 4)} km/h`;
+
+        if (evaluate) {
+          if (distM > widthM) {
+            outOfCorridorStreak++;
+            if (outOfCorridorStreak >= graceLimit) {
+              if (!alertActiveForCurrentStreak) {
+                deviationAlerts++;
+                alertActiveForCurrentStreak = true;
+                addLog(`ALERTA FUERA DE RUTA (${Math.round(distM)} m > ${widthM} m)`, 'text-[#f87171]');
+                showToast(`Alerta: unidad fuera de corredor (${Math.round(distM)} m)`);
+              }
+            } else {
+              addLog(`Lectura fuera ${outOfCorridorStreak}/${graceLimit} (${Math.round(distM)} m) · en gracia`, 'text-[#fbbf24]');
+            }
+          } else {
+            if (outOfCorridorStreak > 0) {
+              addLog(`Regresó al corredor (${Math.round(distM)} m)`, 'text-[#4ade80]');
+            }
+            outOfCorridorStreak = 0;
+            alertActiveForCurrentStreak = false;
+          }
+        }
+
+        const isOut = outOfCorridorStreak >= graceLimit;
+        const badge = document.getElementById('corridor-badge');
+        badge.textContent = isOut ? '● FUERA DE RUTA' : '● EN CORREDOR';
+        badge.className = 'badge ' + (isOut ? 'badge-bad' : 'badge-ok');
+        document.getElementById('hist-out-streak').textContent = `${outOfCorridorStreak} / ${graceLimit}`;
+        document.getElementById('hist-alerts-count').textContent = String(deviationAlerts);
+
+        if (!histUseFallback && histMap) {
+          if (!layerVehicle) {
+            layerVehicle = L.circleMarker(pos, {
+              radius: 9,
+              color: '#fff',
+              weight: 2.5,
+              fillColor: isOut ? '#ef4444' : '#f5c542',
+              fillOpacity: 1
+            }).addTo(histMap);
+          } else {
+            layerVehicle.setLatLng(pos).setStyle({ fillColor: isOut ? '#ef4444' : '#f5c542' });
+          }
+        } else {
+          renderHistFallbackSvg();
+        }
+      }
+
+      async function loadSelectedHistoryRoute() {
+        stopPlayback();
+        playbackIdx = 0;
+        outOfCorridorStreak = 0;
+        deviationAlerts = 0;
+        alertActiveForCurrentStreak = false;
+        const key = document.getElementById('hist-unit').value;
+        routeCoords = await fetchSnappedRoute(key);
+        drawHistLayers();
+        if (!histUseFallback && histMap && layerSnapped) {
+          histMap.fitBounds(layerSnapped.getBounds(), { padding: [36, 36] });
+        }
+        updateVehicleAtIndex(0, false);
+        addLog(`Ruta cargada: ${ROUTES[key].label}`, 'text-[#00d4ff]');
+      }
+
+      function startPlayback() {
+        stopPlayback();
+        const intervalMs = Math.round(700 / speedMult);
+        playTimer = setInterval(() => {
+          if (playbackIdx + 1 >= routeCoords.length) {
+            stopPlayback();
+            return;
+          }
+          updateVehicleAtIndex(playbackIdx + 1, true);
+        }, intervalMs);
+      }
+
+      function stopPlayback() {
+        if (playTimer) clearInterval(playTimer);
+        playTimer = null;
+      }
+
+      // =====================================================
+      // MAPA EN VIVO
+      // =====================================================
+      function initLiveMap() {
+        try {
+          if (typeof L === 'undefined') throw new Error('Sin Leaflet');
+          liveMap = L.map('live-map').setView([20.680, -101.354], 13);
+          const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 });
+          let errs = 0;
+          tiles.on('tileerror', () => {
+            errs++;
+            if (errs > 5 && !liveUseFallback) {
+              liveUseFallback = true;
+              document.getElementById('live-map').classList.add('hidden');
+              document.getElementById('live-fallback').classList.remove('hidden');
+            }
+          });
+          tiles.addTo(liveMap);
+          LIVE_UNITS.forEach((u) => {
+            L.circleMarker([u.lat, u.lng], {
+              radius: 9, color: '#fff', weight: 2, fillColor: u.color, fillOpacity: 1
+            }).addTo(liveMap).bindPopup(`<b>${u.name}</b><br/>${u.client} · ${u.model}`);
+          });
+        } catch (_e) {
+          liveUseFallback = true;
+        }
+      }
+
+      function renderLiveList() {
+        const box = document.getElementById('live-unit-list');
+        box.innerHTML = LIVE_UNITS.map((u) => `
+          <div class="aegis-panel-2 cursor-pointer p-3 hover:border-[#00d4ff]" data-live="${u.id}">
+            <div class="flex items-center justify-between">
+              <strong class="text-xs text-white">${u.name}</strong>
+              <span class="badge ${u.proto === 'osmand' ? 'badge-gold' : 'badge-cyan'}">${u.proto}</span>
+            </div>
+            <div class="mono mt-1 text-[11px] text-[#93a4c9]">${u.client} · ${u.speed} km/h · ${u.imei}</div>
+          </div>
+        `).join('');
+        box.querySelectorAll('[data-live]').forEach((el) => {
+          el.onclick = () => {
+            const u = LIVE_UNITS.find((x) => x.id === el.dataset.live);
+            if (u && liveMap && !liveUseFallback) liveMap.setView([u.lat, u.lng], 16);
+            showToast(`Centrando en ${u.name}`);
+          };
+        });
+      }
+
+      // =====================================================
+      // UNIDADES Y RONDINES
+      // =====================================================
+      function renderDevices() {
+        document.getElementById('tbody-devices').innerHTML = LIVE_UNITS.map((u) => `
+          <tr>
+            <td class="py-2 pr-3 font-bold text-white">${u.name}</td>
+            <td class="py-2 pr-3">${u.client}</td>
+            <td class="py-2 pr-3">${u.model}</td>
+            <td class="py-2 pr-3 mono text-[#00d4ff]">${u.proto}</td>
+            <td class="py-2 pr-3 mono">${u.imei}</td>
+            <td class="py-2 mono">${u.interval}s</td>
+          </tr>
+        `).join('');
+      }
+
+      function renderRondines() {
+        const sel = document.getElementById('rnd-point');
+        sel.innerHTML = RONDINES.map((r, i) => `<option value="${i}">${r.code} · ${r.name}</option>`).join('');
+        document.getElementById('tbody-rondines').innerHTML = RONDINES.map((r) => `
+          <tr>
+            <td class="py-2 pr-3 mono font-bold text-[#f5c542]">${r.code}</td>
+            <td class="py-2 pr-3">${r.name}</td>
+            <td class="py-2 pr-3 mono">±${r.radius}m</td>
+            <td class="py-2 pr-3 mono">${r.dist} m</td>
+            <td class="py-2"><span class="badge ${r.status === 'AL_CORRIENTE' ? 'badge-ok' : 'badge-bad'}">${r.status}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      // =====================================================
+      // EVENTOS UI
+      // =====================================================
+      document.querySelectorAll('#nav-tabs .tab-btn').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('#nav-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.tab;
+          ['historico', 'mapa', 'unidades', 'celular', 'rondines'].forEach((id) => {
+            document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
+          });
+          if (tab === 'historico' && histMap) setTimeout(() => { histMap.invalidateSize(); drawHistLayers(); }, 60);
+          if (tab === 'mapa' && liveMap) setTimeout(() => liveMap.invalidateSize(), 60);
+        };
+      });
+
+      document.getElementById('hist-unit').onchange = loadSelectedHistoryRoute;
+      document.getElementById('btn-play').onclick = startPlayback;
+      document.getElementById('btn-pause').onclick = stopPlayback;
+      document.getElementById('btn-reset').onclick = () => {
+        stopPlayback();
+        outOfCorridorStreak = 0;
+        alertActiveForCurrentStreak = false;
+        updateVehicleAtIndex(0, false);
+      };
+      document.getElementById('hist-scrubber').oninput = (e) => updateVehicleAtIndex(Number(e.target.value), true);
+
+      document.querySelectorAll('.speed-btn').forEach((b) => {
+        b.onclick = () => {
+          document.querySelectorAll('.speed-btn').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          speedMult = Number(b.dataset.speed) || 1;
+          if (playTimer) startPlayback();
+        };
+      });
+
+      document.getElementById('rng-corridor-width').oninput = (e) => {
+        document.getElementById('lbl-corridor-width').textContent = `${e.target.value} m`;
+        drawHistLayers();
+        updateVehicleAtIndex(playbackIdx, false);
+      };
+
+      document.getElementById('rng-grace').oninput = (e) => {
+        document.getElementById('lbl-grace').textContent = `${e.target.value} lecturas`;
+        updateVehicleAtIndex(playbackIdx, false);
+      };
+
+      document.getElementById('chk-raw-layer').onchange = drawHistLayers;
+
+      document.getElementById('btn-detour').onclick = (e) => {
+        simulateDetour = !simulateDetour;
+        e.target.textContent = simulateDetour ? 'Simular desvío de ruta (ON)' : 'Simular desvío de ruta (OFF)';
+        e.target.classList.toggle('active', simulateDetour);
+        addLog(simulateDetour ? 'Desvío simulado ACTIVADO (+420 m)' : 'Desvío simulado DESACTIVADO', simulateDetour ? 'text-[#f87171]' : 'text-[#4ade80]');
+        updateVehicleAtIndex(playbackIdx, true);
+      };
+
+      document.getElementById('form-device').onsubmit = (e) => {
+        e.preventDefault();
+        LIVE_UNITS.push({
+          id: 'l' + (LIVE_UNITS.length + 1),
+          name: document.getElementById('dev-name').value.trim(),
+          client: document.getElementById('dev-client').value,
+          model: document.getElementById('dev-model').value,
+          proto: document.getElementById('dev-proto').value,
+          imei: document.getElementById('dev-imei').value.trim(),
+          interval: Number(document.getElementById('dev-int').value) || 5,
+          lat: 20.680, lng: -101.355, speed: 0, color: '#f5c542'
+        });
+        e.target.reset();
+        renderDevices();
+        renderLiveList();
+        showToast('Unidad vinculada correctamente.');
+      };
+
+      document.getElementById('cel-start').onclick = () => {
+        const ms = Number(document.getElementById('cel-int').value) || 5000;
+        const send = () => {
+          celCount++;
+          document.getElementById('cel-count').textContent = String(celCount);
+          document.getElementById('cel-state').textContent = 'EN VIVO';
+          document.getElementById('cel-state').className = 'mono text-sm font-bold text-[#4ade80]';
+          const lat = 20.684 + (Math.random() - 0.5) * 0.002;
+          const lng = -101.351 + (Math.random() - 0.5) * 0.002;
+          document.getElementById('cel-coords').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)} · ±${Math.round(4 + Math.random() * 5)} m`;
+        };
+        send();
+        celTimer = setInterval(send, ms);
+        document.getElementById('cel-start').disabled = true;
+        document.getElementById('cel-stop').disabled = false;
+      };
+
+      document.getElementById('cel-stop').onclick = () => {
+        clearInterval(celTimer);
+        celTimer = null;
+        document.getElementById('cel-start').disabled = false;
+        document.getElementById('cel-stop').disabled = true;
+        document.getElementById('cel-state').textContent = 'DETENIDO';
+        document.getElementById('cel-state').className = 'mono text-sm font-bold text-[#93a4c9]';
+      };
+
+      document.getElementById('form-rondin').onsubmit = (e) => {
+        e.preventDefault();
+        const r = RONDINES[Number(document.getElementById('rnd-point').value) || 0];
+        const lat = Number(document.getElementById('rnd-lat').value);
+        const lng = Number(document.getElementById('rnd-lng').value);
+        const dist = Math.round(metersToSegment_(lat, lng, r.lat, r.lng, r.lat, r.lng));
+        r.dist = dist;
+        r.status = dist <= r.radius ? 'AL_CORRIENTE' : 'FUERA';
+        renderRondines();
+        document.getElementById('rnd-msg').textContent = `Validación ${r.code}: ${dist} m (${r.status})`;
+        showToast(`Rondín ${r.code}: ${r.status}`);
+      };
+
+      // Arranque
+      initHistMap();
+      initLiveMap();
+      if (histMap) histMap.on('zoomend', drawHistLayers);
+      renderLiveList();
+      renderDevices();
+      renderRondines();
+      loadSelectedHistoryRoute();
+    })();
+  </script>
+</body>
+</html>
